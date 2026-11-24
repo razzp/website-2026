@@ -7,7 +7,7 @@
 }
 
 [data-page='about'] {
-    .x-hero {
+    .x-day-one-hero {
         mask-image: radial-gradient(
             circle,
             black var(--mask-size, 0%),
@@ -15,7 +15,7 @@
         );
     }
 
-    .x-hero picture::after {
+    .x-day-one-hero picture::after {
         @apply content-[''] absolute inset-0 mix-blend-exclusion;
 
         background-image: radial-gradient(

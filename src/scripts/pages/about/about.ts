@@ -53,7 +53,7 @@ function initDayOneSection(): void {
     const maskTimeline = gsap
         .timeline({
             scrollTrigger: {
-                trigger: '.js-hero-heading',
+                trigger: '.js-day-one-heading',
                 scrub: true,
                 start: 'bottom bottom',
                 end: 'bottom center',
@@ -63,7 +63,7 @@ function initDayOneSection(): void {
             },
         })
         .fromTo(
-            '.js-hero',
+            '.js-day-one-hero',
             {
                 '--mask-size': '0%',
             },
