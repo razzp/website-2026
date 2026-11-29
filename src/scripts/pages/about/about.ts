@@ -147,7 +147,7 @@ function initDayThumbs(): void {
 }
 
 function initBoringSection(font: Font): void {
-    const pageMeta = getPageMeta(document);
+    const pageMeta = getPageMeta();
     const container = findOrThrow<HTMLElement>('.js-boring-container');
     const dot = findOrThrow('.js-boring-dot');
     const flash = findOrThrow('.js-boring-flash');

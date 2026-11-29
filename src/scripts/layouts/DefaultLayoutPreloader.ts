@@ -7,7 +7,7 @@ const STORAGE_KEY = 'probablyCached';
 const MIN_WAIT_MS = 1000;
 const FONT_PATH = './fonts/StackSansText-Regular-subset.ttf';
 
-const pageMeta = getPageMeta(document);
+const pageMeta = getPageMeta();
 const pageRoute = pageRoutes[pageMeta.route];
 
 const probablyCached = sessionStorage.getItem(STORAGE_KEY);

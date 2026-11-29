@@ -58,7 +58,7 @@ function getCameraOffsetY(
     return heightDiff - offsetDiff;
 }
 
-function getPageMeta(source: Document): PageMeta {
+function getPageMeta(source = document): PageMeta {
     return JSON.parse(findOrThrow('#page-meta', source).textContent);
 }
 

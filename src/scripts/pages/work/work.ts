@@ -88,7 +88,7 @@ function createPhysicsWorld(container: HTMLElement): {
 }
 
 function initCaseStudiesSection(state: State): void {
-    const pageMeta = getPageMeta(document);
+    const pageMeta = getPageMeta();
     const mouseFollower = findOrThrow<HTMLElement>('.js-mouse-follower');
     const dialog = new Dialog(findOrThrow<HTMLDialogElement>('.js-dialog'));
 

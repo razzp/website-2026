@@ -201,7 +201,7 @@ function createTrailsTimeline(container: Element): gsap.core.Timeline {
 }
 
 function initFiveSection(font: Font): void {
-    const pageMeta = getPageMeta(document);
+    const pageMeta = getPageMeta();
     const container = findOrThrow('.js-five');
     const placeholder = findOrThrow('.js-five-placeholder');
 
