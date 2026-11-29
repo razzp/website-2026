@@ -23,36 +23,31 @@ const spinWheelPageData = Object.values(pages)
 
 <DefaultLayout pageMeta={pages.home}>
     <section>
-        <!--<div class="flex justify-center p-10 mb-10">
-            <h2 class="text-center text-4xl leading-tight text-balance">
-                Welcome to my corner of the web!<br>
-                This website is designed as a showcase my
-                <br>There's plenty here to bore
-                you, but if you're in a rush...
-            </h2>
-        </div> -->
-
         <div class="p-10">
             <div
-                class="js-tldr flex flex-col items-center gap-20 rounded-3xl clip-rounded-3xl border-2 border-primary/25 py-20"
+                class="js-tldr flex flex-col items-center gap-20 rounded-3xl clip-rounded-3xl border-2 border-primary/25 bg-primary-contrast-darker py-20"
             >
                 <div
                     class="fixed -z-10 inset-0 mask-plus mask-plus-small bg-primary/10 pointer-events-none"
                 ></div>
 
+                <canvas
+                    class="js-tldr-canvas absolute inset-0 w-full h-full drop-shadow-[0_0_6px_var(--theme-primary)]"
+                ></canvas>
+
                 <InlineSvg
                     svg={tldrSvg}
-                    class="js-tldr-svg x-tldr-svg w-full max-w-1/3 h-auto"
+                    class="js-tldr-svg x-tldr-svg w-full max-w-1/4 h-auto"
                     aria-hidden="true"
                 />
 
                 <figure class="flex flex-col gap-20 items-center">
                     <figcaption
-                        class="text-5xl text-balance text-center leading-tight text-primary px-10"
+                        class="text-5xl text-balance text-center leading-tight text-primary max-w-2/3 px-10"
                     >
-                        My name is Rob, and I've been doing this sort of stuff
-                        for over 20 years. TypeScript is my forte, and I
-                        specialise in anything front-end.
+                        I've been doing this sort of stuff for over 20 years.
+                        CSS & TypeScript are my forte, and I specialise in
+                        anything front-end.
                     </figcaption>
 
                     <div class="grid grid-cols-[1fr_auto_1fr] self-stretch">
@@ -75,93 +70,99 @@ const spinWheelPageData = Object.values(pages)
             </div>
         </div>
 
-        <div class="x-keywords-container -my-14">
-            <div
-                class="js-keywords x-keywords skew-y-(--skew-angle) flex flex-col items-center py-10 gap-6 text-7xl lowercase whitespace-nowrap text-stroke-primary/50"
-            >
-                <div class="js-keywords-line relative">
-                    <span
-                        class="absolute text-transparent text-stroke-1 right-full select-none"
-                        >Focus Spacing Perceivable Operable Understandable
-                        VoiceOver W3C JAWS NVDA</span
-                    >
-                    &nbsp;accessibility&nbsp;
-                    <span
-                        class="absolute text-transparent text-stroke-1 left-full select-none"
-                        >WCAG AAA ARIA Dark Mode High Contrast Keyboard
-                        Navigation Captions Consistency</span
-                    >
-                </div>
+        <div
+            class="js-keywords x-keywords flex flex-col items-center py-10 gap-6 text-7xl lowercase whitespace-nowrap text-stroke-primary/50"
+        >
+            <div class="js-keywords-line relative">
+                <span
+                    class="absolute text-transparent text-stroke-1 right-full select-none"
+                    >Focus Spacing Perceivable Operable Understandable VoiceOver
+                    W3C JAWS NVDA</span
+                >
+                &nbsp;accessibility&nbsp;
+                <span
+                    class="absolute text-transparent text-stroke-1 left-full select-none"
+                    >WCAG AAA ARIA Dark Mode High Contrast Keyboard Navigation
+                    Captions Consistency</span
+                >
+            </div>
 
-                <div class="js-keywords-line relative">
-                    <span
-                        class="absolute text-transparent text-stroke-1 right-full select-none"
-                        >Syntax Structure Relationships Context Headings Roles</span
-                    >
-                    &nbsp;semantics&nbsp;
-                    <span
-                        class="absolute text-transparent text-stroke-1 left-full select-none"
-                        >Metadata Architecture Elements Sections Hierarchy
-                        Articles</span
-                    >
-                </div>
+            <div class="js-keywords-line relative">
+                <span
+                    class="absolute text-transparent text-stroke-1 right-full select-none"
+                    >Syntax Structure Relationships Context Headings Roles</span
+                >
+                &nbsp;semantics&nbsp;
+                <span
+                    class="absolute text-transparent text-stroke-1 left-full select-none"
+                    >Metadata Architecture Elements Sections Hierarchy Articles</span
+                >
+            </div>
 
-                <div class="js-keywords-line relative">
-                    <span
-                        class="absolute text-transparent text-stroke-1 right-full select-none"
-                        >Wireframes Animation Composition Creativity Photoshop
-                        Aesthetics Figma UX</span
-                    >
-                    &nbsp;design&nbsp;
-                    <span
-                        class="absolute text-transparent text-stroke-1 left-full select-none"
-                        >Branding XD Illustrator Proportion Typography Balance
-                        Colour UI Legibility</span
-                    >
-                </div>
+            <div class="js-keywords-line relative">
+                <span
+                    class="absolute text-transparent text-stroke-1 right-full select-none"
+                    >Wireframes Animation Composition Creativity Photoshop
+                    Aesthetics Figma UX</span
+                >
+                &nbsp;design&nbsp;
+                <span
+                    class="absolute text-transparent text-stroke-1 left-full select-none"
+                    >Branding XD Illustrator Proportion Typography Balance
+                    Colour UI Legibility</span
+                >
+            </div>
 
-                <div class="js-keywords-line relative">
-                    <span
-                        class="absolute text-transparent text-stroke-1 right-full select-none"
-                        >Astro Automation Logic Integration GitHub Frameworks
-                        CSS3 TypeScript Vue</span
-                    >
-                    &nbsp;development&nbsp;
-                    <span
-                        class="absolute text-transparent text-stroke-1 left-full select-none"
-                        >HTML5 Tailwind PWA Libraries Code APIs C# Debugging
-                        State Bootstrap</span
-                    >
-                </div>
+            <div class="js-keywords-line relative">
+                <span
+                    class="absolute text-transparent text-stroke-1 right-full select-none"
+                    >Astro Automation Logic Integration GitHub Frameworks CSS3
+                    TypeScript Vue</span
+                >
+                &nbsp;development&nbsp;
+                <span
+                    class="absolute text-transparent text-stroke-1 left-full select-none"
+                    >HTML5 Tailwind PWA Libraries Code APIs C# Debugging State
+                    Bootstrap</span
+                >
             </div>
         </div>
 
-        <div class="p-10 text-lg">
-            <div
-                class="flex flex-col items-center gap-10 rounded-3xl clip-rounded-3xl border-2 border-primary/25 p-10"
+        <div class="flex flex-col items-center gap-10 p-10">
+            <PlusSignDivider />
+
+            <p
+                class="max-w-2/3 text-2xl text-balance text-center leading-normal"
             >
-                <div
-                    class="fixed inset-0 -z-10 mask-plus mask-plus-small bg-primary/10 pointer-events-none"
-                ></div>
+                Over the years I've helped develop and maintain everything from
+                simple brochure websites to complex, large-scale e-commerce
+                platforms. I've worked with organisations of all sizes,
+                including globally recognised brands, and built lasting
+                relationships with clients along the way.
+            </p>
 
-                <PlusSignDivider />
+            <p
+                class="max-w-2/3 text-2xl text-balance text-center leading-normal"
+            >
+                My experience spans a broad range of web technologies and
+                disciplines, underpinned by a strong understanding of usability,
+                accessibility and modern web standards. Having worked through
+                many of the web's evolutions, I bring a valuable historical
+                perspective to my work, balancing lessons learned with an
+                enthusiasm for emerging technologies and the ever&#8209;changing
+                nature of the web.
+            </p>
 
-                <!-- biome-ignore format: preserve whitespace -->
-                <p
-                    class="js-blurb max-w-prose text-2xl text-pretty text-center leading-normal"
-                >
-                    I've worked on projects for brands such as <span class="js-mark">Virgin Media</span>, <span class="js-mark">Samsung</span>, the <span class="js-mark">NHS</span>, and <span class="js-mark">Coca-Cola</span>, had long-standing relationships with organisations such as the <span class="js-mark">Exeter Chiefs</span>, and I've developed and maintained large scale e-commerce solutions for brands such as <span class="js-mark">Weird Fish</span>, and the <span class="js-mark">Refined Brands Group</span>.            
-                </p>
+            <p
+                class="max-w-2/3 text-2xl text-balance text-center leading-normal"
+            >
+                This website, while primarily a portfolio, also acts as a
+                sandbox for me to have some fun. My intention was to create
+                something that felt modern but also somewhat nostalgic. I hope
+                you enjoy your stay!
+            </p>
 
-                <!-- biome-ignore format: preserve whitespace -->
-                <p
-                    class="js-blurb max-w-prose text-2xl text-pretty text-center leading-normal"
-                >
-                    In a nutshell, I specialise in shaping client-side experiences, combining strong work ethic with historical perspective, and a deep understanding of usability, accessibility and modern web standards.
-                </p>
-
-                <PlusSignDivider />
-            </div>
+            <PlusSignDivider />
         </div>
     </section>
 
@@ -205,13 +206,30 @@ const spinWheelPageData = Object.values(pages)
                 >In a nutshell...</h2
             >
 
-            <div class="js-demos relative h-full rounded-3xl overflow-clip">
-                <div class="x-demo-silhouette absolute inset-0">
-                    <div
-                        class="absolute inset-0 grid place-items-center text-9xl text-primary-contrast"
-                        >I ❤ the web</div
-                    >
-                </div>
+            <div
+                class="js-demos grid relative h-full rounded-3xl overflow-clip bg-primary-contrast-darker"
+            >
+                <svg
+                    class="absolute top-4 left-4 z-50 mix-blend-difference"
+                    width="50"
+                    height="50"
+                    viewBox="0 0 20 20"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                >
+                    <circle
+                        class="js-progress"
+                        style="stroke-dashoffset: 1; transition: stroke-dashoffset 0.1s ease"
+                        cx="10"
+                        cy="10"
+                        r="8"
+                        pathLength="1"
+                        fill="transparent"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-dasharray="1"
+                    />
+                </svg>
 
                 <!-- Paint swirls -->
                 <DemoComponent
@@ -222,6 +240,7 @@ const spinWheelPageData = Object.values(pages)
                         playsinline
                         loop
                         muted
+                        preload="auto"
                         class="absolute inset-0 w-full h-full object-cover"
                     >
                         <source
@@ -233,7 +252,7 @@ const spinWheelPageData = Object.values(pages)
 
                 <!-- Typographic -->
                 <DemoComponent
-                    class="js-demo-typographic bg-primary text-primary-contrast filter-[url(#svg-filter-grain)]"
+                    class="js-demo-typographic bg-primary text-primary-contrast [&.-active]:filter-[url(#svg-filter-grain)]"
                     headingClass="px-4"
                 >
                     <template>
@@ -245,7 +264,7 @@ const spinWheelPageData = Object.values(pages)
 
                 <!-- Energy -->
                 <DemoComponent
-                    class="js-demo-energy bg-black text-primary filter-[url(#svg-filter-grain)]"
+                    class="js-demo-energy bg-black text-primary [&.-active]:filter-[url(#svg-filter-grain)]"
                     headingClass="x-demo-energy-heading"
                 >
                     <svg
@@ -274,7 +293,7 @@ const spinWheelPageData = Object.values(pages)
 
                 <!-- Hearts -->
                 <DemoComponent
-                    class="js-demo-hearts bg-[#ffe1f0] text-[#ff0044] filter-[url(#svg-filter-grain)]"
+                    class="js-demo-hearts bg-[#ffe1f0] text-[#ff0044] [&.-active]:filter-[url(#svg-filter-grain)]"
                     headingClass="text-box-trim"
                 >
                     <canvas

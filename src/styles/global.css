@@ -142,6 +142,14 @@
     .rfs-3xl-7xl {
         font-size: clamp(1.875rem, calc(0rem + 4.688vw), 4.5rem);
     }
+
+    .bg-primary-contrast-darker {
+        background-color: color-mix(
+            in srgb,
+            var(--theme-primary-contrast) 50%,
+            black
+        );
+    }
 }
 
 @utility clip-rounded-* {

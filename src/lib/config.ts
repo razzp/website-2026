@@ -36,7 +36,7 @@ const pages = {
         name: 'Home',
         route: '/',
         heading: 'hello',
-        strapline: "I'm an experienced Web Developer from Devon, England.",
+        strapline: "I'm Rob, an experienced Web Developer from Devon, England.",
         theme: {
             primary: '#eee',
             primaryContrast: '#111',

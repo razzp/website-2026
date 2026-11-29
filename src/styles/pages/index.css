@@ -8,23 +8,16 @@
 
 [data-page='index'] {
     .x-tldr-svg {
-        filter: drop-shadow(0 0 6px var(--theme-primary));
+        transition: filter 0.4s ease;
+
+        &.-glow {
+            filter: drop-shadow(0 0 6px var(--theme-primary));
+        }
 
         g {
             @apply stroke-2 stroke-primary fill-transparent;
             stroke-linecap: round;
         }
-    }
-
-    .x-keywords-container {
-        --skew-angle: 8deg;
-        --skew-extra: calc(100cqw * abs(tan(var(--skew-angle))));
-
-        container-type: inline-size;
-        padding-block: calc(var(--skew-extra) / 2);
-        filter: drop-shadow(
-            0 0 20px rgb(from var(--theme-primary) r g b / 0.25)
-        );
     }
 
     .x-keywords {

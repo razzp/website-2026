@@ -1,15 +1,8 @@
 import { gsap } from 'gsap';
 import { findOrThrow } from 'spank-my-dom';
-import type { PageEntitiesHelper } from '../../../../components/PageEntitiesHelper';
 import { Demo } from './Demo';
 
-interface ComponentState {
-    timelineRef?: symbol;
-}
-
 const MAX_OFFSET = 200;
-
-const componentState: ComponentState = {};
 
 class DemoTypographic extends Demo {
     private textElement: HTMLElement;
@@ -17,10 +10,12 @@ class DemoTypographic extends Demo {
     private elements = new Set<Element>();
     private timeline: gsap.core.Timeline | null = null;
 
-    constructor(private readonly pageEntities: PageEntitiesHelper) {
+    public override duration = 4;
+
+    constructor() {
         const container = findOrThrow<HTMLElement>('.js-demo-typographic');
 
-        super(container, pageEntities);
+        super(container);
 
         const template = findOrThrow('template', container).content;
         const textElement = findOrThrow('span', template);
@@ -30,20 +25,21 @@ class DemoTypographic extends Demo {
     }
 
     public override start(): void {
-        this.timeline?.play(0);
+        this.timeline?.play();
     }
 
     public override stop(): void {
+        this.timeline?.pause(0);
+    }
+
+    public override pause(): void {
         this.timeline?.pause();
     }
 
     public override resize(): void {
         // Clear up previous state.
 
-        this.timeline = null;
-
-        componentState.timelineRef &&
-            this.pageEntities.kill(componentState.timelineRef);
+        this.kill();
 
         this.elements.forEach((element) => {
             element.remove();
@@ -102,7 +98,15 @@ class DemoTypographic extends Demo {
             .reverse();
 
         const rowsAfter = rows.slice(Math.ceil(elementsByRow.size / 2));
-        const timeline = gsap.timeline().pause();
+
+        const timeline = gsap
+            .timeline({
+                defaults: {
+                    duration: this.duration,
+                    ease: 'none',
+                },
+            })
+            .pause();
 
         const add = (elements: HTMLElement[], offset: number) => {
             timeline.fromTo(
@@ -112,8 +116,6 @@ class DemoTypographic extends Demo {
                 },
                 {
                     x: -offset,
-                    duration: 6, // Interval + Transition Duration
-                    ease: 'none',
                 },
                 0,
             );
@@ -128,10 +130,13 @@ class DemoTypographic extends Demo {
         });
 
         this.headingElement.append(...rows.flat());
-        this.timeline = timeline;
 
-        componentState.timelineRef =
-            this.pageEntities.addGsapAnimation(timeline);
+        this.timeline = timeline;
+    }
+
+    public override kill(): void {
+        this.timeline?.kill();
+        this.timeline = null;
     }
 }
 

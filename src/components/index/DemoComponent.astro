@@ -7,10 +7,14 @@ interface Props {
 const { class: containerClass, headingClass } = Astro.props;
 ---
 
-<div class:list={["absolute inset-0 grid place-items-center", containerClass]}>
-    <slot />
+<div
+    class:list={["[grid-area:1/1] relative [&:not(.-active)]:invisible", containerClass]}
+>
+    <div class="absolute inset-0 grid place-items-center">
+        <slot />
 
-    <div class:list={["js-demo-heading relative text-9xl", headingClass]}
-        >I ❤ the web</div
-    >
+        <div class:list={["js-demo-heading relative text-9xl", headingClass]}
+            >I ❤ the web</div
+        >
+    </div>
 </div>

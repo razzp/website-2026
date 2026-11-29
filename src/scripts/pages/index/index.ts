@@ -7,16 +7,21 @@ import {
     findOrThrow,
     getData,
     parseJson,
-    randomInt,
+    randomNumber,
     setStyles,
 } from 'spank-my-dom';
 import type { Route } from '../../../config/runtime';
-import { IntervalTimer } from '../../components/IntervalTimer';
 import { PageEntitiesHelper } from '../../components/PageEntitiesHelper';
+import { ParticlesBurst } from '../../components/ParticlesBurst';
+import { ParticlesRandom } from '../../components/ParticlesRandom';
 import { Path } from '../../components/Path';
-import { Particles } from '../../components/particles';
 import { StickyElement } from '../../components/StickyElements';
-import { dispatchPageRequestRelative, getPageMeta } from '../../utils';
+import {
+    createTimelineEndToggle,
+    dispatchPageRequestRelative,
+    getPageMeta,
+    infiniteIterator,
+} from '../../utils';
 import type { Demo } from './components/demos/Demo';
 import { DemoEnergy } from './components/demos/DemoEnergy';
 import { DemoHearts } from './components/demos/DemoHearts';
@@ -106,75 +111,96 @@ function init(): void {
 
 async function initDemosSection(): Promise<void> {
     const container = findOrThrow('.js-demos');
-    const demoHearts = new DemoHearts(pageEntities);
-
-    await demoHearts.ready;
+    const progress = findOrThrow<SVGCircleElement>('.js-progress');
 
     const demos = [
-        new DemoPaint(pageEntities),
-        new DemoTypographic(pageEntities),
-        new DemoEnergy(pageEntities),
-        demoHearts,
+        new DemoPaint(),
+        new DemoTypographic(),
+        new DemoEnergy(),
+        new DemoHearts(),
     ] satisfies Demo[];
 
-    let activeIndex = randomInt(0, demos.length - 1);
-
-    const timer = new IntervalTimer({
-        delay: 5000,
-        onInterval: async () => {
-            const demo = demos[activeIndex];
-
-            activeIndex = activeIndex + 1 >= demos.length ? 0 : ++activeIndex;
-
-            const nextDemo = demos[activeIndex];
-
-            await demo.transitionOut();
-            demo.stop();
-
-            nextDemo.start();
-            await nextDemo.transitionIn();
+    pageEntities.add(demos, {
+        onKill: () => {
+            for (const demo of demos) {
+                demo.kill();
+            }
         },
     });
 
-    pageEntities.add(timer, {
-        onKill: (ref) => {
-            ref.pause();
-        },
+    const demosIterator = infiniteIterator(demos);
+
+    let activeDemo = demosIterator.next().value;
+
+    await Promise.all(demos.map((demo) => demo.ready()));
+
+    // We can bodge a GSAP tween to act as an interval timer!
+    const timer = gsap
+        .to(
+            {},
+            {
+                duration: activeDemo.duration,
+                onUpdate: () => {
+                    progress.style.setProperty(
+                        'stroke-dashoffset',
+                        `${1 - timer.progress()}`,
+                    );
+                },
+                onStart: () => {
+                    progress.style.setProperty(
+                        'stroke',
+                        activeDemo.progressColour,
+                    );
+
+                    activeDemo.show();
+                },
+                onComplete: () => {
+                    activeDemo.hide();
+                    activeDemo.stop();
+
+                    activeDemo = demosIterator.next().value;
+
+                    timer.duration(activeDemo.duration).play(0);
+                    activeDemo.show();
+                    activeDemo.start();
+                },
+            },
+        )
+        .pause();
+
+    pageEntities.addGsapAnimation(timer);
+
+    const resizeObserver = new ResizeObserver(() => {
+        activeDemo.stop();
+
+        for (const demo of demos) {
+            demo.resize();
+        }
+
+        // If the timer is active (playing) then we can assume
+        // the container is also intersecting, since it's the
+        // intersection that toggles the timer.
+        if (timer.isActive()) {
+            timer.restart();
+            activeDemo.start();
+        }
     });
+
+    resizeObserver.observe(container);
+    pageEntities.addObserver(resizeObserver);
 
     const intersectionObserver = new IntersectionObserver(async ([entry]) => {
         if (entry.isIntersecting) {
-            const demo = demos[activeIndex];
-
-            timer.start();
-            demo.start();
-            demo.transitionIn(true);
+            timer.play();
+            activeDemo.start();
         } else {
             timer.pause();
-
-            demos.forEach(async (demo) => {
-                demo.transitionOut(true);
-                demo.stop();
-            });
+            activeDemo.pause();
         }
     });
 
     intersectionObserver.observe(container);
     pageEntities.addObserver(intersectionObserver);
-
-    const resizeObserver = new ResizeObserver(() => {
-        timer.reset();
-
-        demos.forEach((demo) => {
-            demo.stop();
-            demo.resize();
-        });
-
-        demos[activeIndex].start();
-    });
-
-    resizeObserver.observe(container);
-    pageEntities.addObserver(resizeObserver);
 }
 
 function initKeywords(): void {
@@ -237,8 +263,35 @@ function initKeywords(): void {
 }
 
 function initTLDRSection(): void {
+    const pageMeta = getPageMeta();
     const tldrSvg = findOrThrow<SVGSVGElement>('.js-tldr-svg');
     const tldrPaths = findAll('path', tldrSvg);
+
+    const particles = new ParticlesBurst({
+        canvas: findOrThrow('.js-tldr-canvas'),
+        colour: pageMeta.theme.primary,
+    });
+
+    pageEntities.add(particles, {
+        onKill: () => particles.kill(),
+    });
+
+    const checkEnd = createTimelineEndToggle({
+        onReachEnd: () => {
+            const { x, y, width, height } = tldrSvg.getBoundingClientRect();
+
+            particles.burst({
+                amount: 100,
+                x: () => randomNumber(x, x + width),
+                y: () => window.scrollY + randomNumber(y, y + height),
+            });
+
+            tldrSvg.classList.add('-glow');
+        },
+        onLeaveEnd: () => {
+            tldrSvg.classList.remove('-glow');
+        },
+    });
 
     const resizeObserver = new ResizeObserver(() => {
         // Initial clean up from previous state.
@@ -249,17 +302,22 @@ function initTLDRSection(): void {
 
         // Initialise section.
 
+        particles.resizeCanvas();
+
         const pathInstances = tldrPaths.map((path) => new Path(path));
 
         const tldrTimeline = gsap.timeline({
             scrollTrigger: {
                 trigger: tldrSvg,
                 scrub: true,
-                start: 'top bottom',
+                start: 'top bottom+=50',
                 end: 'center center',
             },
+            onUpdate: () => {
+                checkEnd(tldrTimeline);
+            },
             defaults: {
-                ease: 'none',
+                ease: 'power1.in',
             },
         });
 
@@ -385,7 +443,7 @@ function initSeenEnoughSection(): void {
 }
 
 function initSpinWheel(): void {
-    const pageMeta = getPageMeta(document);
+    const pageMeta = getPageMeta();
 
     const container = findOrThrow<HTMLElement>('.js-spin');
     const svgWrapper = findOrThrow('.js-spin-svg-wrapper');
@@ -447,7 +505,7 @@ function initSpinWheel(): void {
     const sticky = new StickyElement(button);
     const splitText = SplitText.create('.js-cooper', { type: 'chars' });
 
-    gsap.set(splitText.chars, { autoAlpha: 0 });
+    gsap.set(splitText.chars, { opacity: 0 });
 
     button.addEventListener('click', (event) => {
         const { spin } = pageState;
@@ -555,23 +613,23 @@ function initSpinWheel(): void {
                 },
                 {
                     '--offset': `${90 - step / 2}deg`,
-                    duration: 1,
+                    duration: 1.2,
                     ease: 'expo.inOut',
                 },
             )
             .fromTo(
                 splitText.chars,
                 {
-                    y: 20,
-                    skewX: 10,
-                    autoAlpha: 0,
+                    x: -40,
+                    opacity: 0,
+                    filter: 'blur(10px)',
                 },
                 {
-                    y: 0,
-                    skewX: 0,
-                    autoAlpha: 1,
+                    x: 0,
+                    opacity: 1,
+                    filter: 'blur(0px)',
                     duration: 1,
-                    stagger: 0.02,
+                    stagger: -0.02,
                     ease: 'expo.inOut',
                 },
                 '<',
@@ -581,24 +639,35 @@ function initSpinWheel(): void {
         spin.timelineRef = pageEntities.addGsapAnimation(timeline);
     });
 
-    const awesomeParticles =
+    const particlesCanvas =
         findOrThrow<HTMLCanvasElement>('.js-spin-particles');
 
-    const particles = new Particles({
-        canvas: awesomeParticles,
+    const particles = new ParticlesRandom({
+        canvas: particlesCanvas,
         colours: [pageMeta.theme.primary],
-        maxParticles: 50,
+        maxParticles: 60,
     });
 
-    pageEntities.addTicker((time) => {
-        particles.draw(time);
+    pageEntities.add(particles, {
+        onKill: () => particles.kill(),
     });
+
+    const particlesIntersectionObserver = new IntersectionObserver(
+        ([entry]) => {
+            if (entry.isIntersecting) {
+                particles.start();
+            } else {
+                particles.stop();
+            }
+        },
+    );
 
     const particlesResizeObserver = new ResizeObserver(() => {
-        particles.resize();
+        particles.resizeCanvas();
     });
 
-    particlesResizeObserver.observe(awesomeParticles);
+    particlesIntersectionObserver.observe(particlesCanvas);
+    particlesResizeObserver.observe(particlesCanvas);
 }
 
 function createDrawConnectionsFunc(): () => void {

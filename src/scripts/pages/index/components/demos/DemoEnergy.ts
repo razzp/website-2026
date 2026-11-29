@@ -1,13 +1,8 @@
 import { assertIsNotNull } from 'bossy-boots';
 import { gsap } from 'gsap';
 import { findOrThrow, getDevicePixelRatio } from 'spank-my-dom';
-import type { PageEntitiesHelper } from '../../../../components/PageEntitiesHelper';
 import { degreesToRadians } from '../../../../utils';
 import { Demo } from './Demo';
-
-interface ComponentState {
-    timelineRef?: symbol;
-}
 
 interface Cell {
     angleRadians: number;
@@ -16,68 +11,52 @@ interface Cell {
     y: number;
 }
 
-const componentState: ComponentState = {};
-
 class DemoEnergy extends Demo {
     private readonly displacementMap: SVGFEDisplacementMapElement;
+    private readonly turbulence: SVGFETurbulenceElement;
 
     private readonly canvas: HTMLCanvasElement;
     private readonly context: CanvasRenderingContext2D;
 
     private timeline: gsap.core.Timeline | null = null;
 
-    private active = false;
+    public override duration = 4;
 
-    constructor(private readonly pageEntities: PageEntitiesHelper) {
+    constructor() {
         const container = findOrThrow<HTMLElement>('.js-demo-energy');
 
-        super(container, pageEntities);
+        super(container);
 
         const filter = findOrThrow<SVGFilterElement>('svg filter', container);
-        const turbulence = findOrThrow('feTurbulence', filter);
-        const displacementMap = findOrThrow('feDisplacementMap', filter);
 
-        this.displacementMap = displacementMap;
+        this.displacementMap = findOrThrow('feDisplacementMap', filter);
+        this.turbulence = findOrThrow('feTurbulence', filter);
 
         const canvas = findOrThrow('canvas', container);
         const context = canvas.getContext('2d');
 
         assertIsNotNull(context);
 
-        context.strokeStyle = 'white';
-        context.lineCap = 'round';
-        context.lineJoin = 'round';
-
         this.canvas = canvas;
         this.context = context;
-
-        pageEntities.addGsapTicker(() => {
-            if (this.active) {
-                turbulence.setAttribute(
-                    'baseFrequency',
-                    `${Math.random() * 0.1}`,
-                );
-            }
-        });
     }
 
     public override start(): void {
-        this.active = true;
-        this.timeline?.play(0);
+        this.timeline?.play();
     }
 
     public override stop(): void {
+        this.timeline?.pause(0);
+    }
+
+    public override pause(): void {
         this.timeline?.pause();
-        this.active = false;
     }
 
     public override resize(): void {
         // Clean up previous state.
 
-        this.timeline = null;
-
-        componentState.timelineRef &&
-            this.pageEntities.kill(componentState.timelineRef);
+        this.kill();
 
         // Initialise.
 
@@ -88,9 +67,9 @@ class DemoEnergy extends Demo {
         const canvasRect = canvas.getBoundingClientRect();
         const headingRect = this.headingElement.getBoundingClientRect();
 
-        context.clearRect(0, 0, canvasRect.width, canvasRect.height);
         canvas.width = canvasRect.width * dpr;
         canvas.height = canvasRect.height * dpr;
+
         context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         const columnWidth = getColumnSize(canvasRect.width, 80);
@@ -104,6 +83,11 @@ class DemoEnergy extends Demo {
         const sizeHalf = size / 2;
         const tipSize = size / 4;
 
+        context.strokeStyle = 'white';
+        context.lineCap = 'round';
+        context.lineJoin = 'round';
+        context.lineWidth = size / 10;
+
         const renderArrow = () => {
             context.beginPath();
             context.moveTo(-sizeHalf, 0);
@@ -111,10 +95,6 @@ class DemoEnergy extends Demo {
             context.lineTo(sizeHalf - tipSize, -tipSize);
             context.moveTo(sizeHalf, 0);
             context.lineTo(sizeHalf - tipSize, tipSize);
-            context.strokeStyle = 'white';
-            context.lineWidth = size / 10;
-            context.lineCap = 'round';
-            context.lineJoin = 'round';
             context.stroke();
         };
 
@@ -178,12 +158,17 @@ class DemoEnergy extends Demo {
                         'scale',
                         `${tweenProps.scale}`,
                     );
+
+                    this.turbulence.setAttribute(
+                        'baseFrequency',
+                        `${Math.random() * 0.1}`,
+                    );
                 },
-                repeat: -1,
+                repeat: 1,
                 yoyo: true,
                 defaults: {
-                    duration: 2,
-                    delay: 1,
+                    duration: this.duration / 2,
+                    delay: 0.2,
                     ease: 'expo.out',
                     easeReverse: true,
                 },
@@ -224,9 +209,11 @@ class DemoEnergy extends Demo {
         }
 
         this.timeline = timeline;
+    }
 
-        componentState.timelineRef =
-            this.pageEntities.addGsapAnimation(timeline);
+    public override kill(): void {
+        this.timeline?.kill();
+        this.timeline = null;
     }
 }
 

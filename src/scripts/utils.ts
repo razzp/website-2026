@@ -5,6 +5,27 @@ import { pageRoutes, type Route } from '../config/runtime';
 import type { PageMeta, PageTheme } from '../lib/config';
 import type { State } from './layouts/DefaultLayout';
 
+function createTimelineEndToggle(options: {
+    onReachEnd?: () => void;
+    onLeaveEnd?: () => void;
+}) {
+    let previousProgress = 0;
+
+    return (timeline: gsap.core.Timeline) => {
+        const progress = timeline.progress();
+
+        if (previousProgress < 1 && progress === 1) {
+            options.onReachEnd?.();
+        }
+
+        if (previousProgress === 1 && progress < 1) {
+            options.onLeaveEnd?.();
+        }
+
+        previousProgress = progress;
+    };
+}
+
 type Breakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 
 function defineBreakpoints<T extends { base: unknown }>(
@@ -71,6 +92,14 @@ function getThemeVarsAsStyles(theme: PageTheme): string[] {
         ([key, value]) =>
             `--theme-${key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}:${value}`,
     );
+}
+
+function* infiniteIterator<T>(array: T[]): Generator<T, never> {
+    while (true) {
+        for (const value of array) {
+            yield value;
+        }
+    }
 }
 
 function isRoute(input: string): input is Route {
@@ -177,6 +206,7 @@ function toggleScrollbar(enabled: boolean): void {
 }
 
 export {
+    createTimelineEndToggle,
     defineBreakpoints,
     degreesToRadians,
     dispatchPageRequestRelative,
@@ -185,6 +215,7 @@ export {
     getPageMeta,
     getScrollPaddingTop,
     getThemeVarsAsStyles,
+    infiniteIterator,
     isRoute,
     isSpecialClick,
     mapNormalisedToRange,

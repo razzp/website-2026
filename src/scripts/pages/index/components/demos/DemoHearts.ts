@@ -1,5 +1,6 @@
 import RAPIER from '@dimforge/rapier2d-compat';
 import { assertIsNotNull } from 'bossy-boots';
+import { gsap } from 'gsap';
 import {
     arrayOf,
     findOrThrow,
@@ -7,15 +8,8 @@ import {
     pickRandom,
 } from 'spank-my-dom';
 import heartSVGRaw from '../../../../../images/heart.svg?raw';
-import type { PageEntitiesHelper } from '../../../../components/PageEntitiesHelper';
 import { Demo } from './Demo';
 
-interface ComponentState {
-    tickerRef?: symbol;
-    worldRef?: symbol;
-}
-
-const componentState: ComponentState = {};
 const parser = new DOMParser();
 const serializer = new XMLSerializer();
 
@@ -140,7 +134,6 @@ class Heart {
     public readonly body: RAPIER.RigidBody;
     public readonly heartImage: OffscreenCanvas;
 
-    //public readonly radius = 60;
     public readonly colour = pickRandom(HEART_COLOURS);
 
     constructor(
@@ -183,6 +176,8 @@ class Heart {
                 .setFriction(0.5),
             body,
         );
+
+        this.reset();
     }
 
     public reset(): void {
@@ -219,16 +214,19 @@ class DemoHearts extends Demo {
     private readonly canvas: HTMLCanvasElement;
     private readonly context: CanvasRenderingContext2D;
     private readonly gradient: CanvasGradient;
-    private hearts?: Set<Heart>;
 
-    private active = false;
+    private world: RAPIER.World | null = null;
+    private ticker: gsap.core.Tween | null = null;
 
-    public ready: Promise<void>;
+    private hearts = new Set<Heart>();
 
-    constructor(private readonly pageEntities: PageEntitiesHelper) {
+    public override duration = 6;
+    public override progressColour = '#ff0044';
+
+    constructor() {
         const container = findOrThrow<HTMLElement>('.js-demo-hearts');
 
-        super(container, pageEntities);
+        super(container);
 
         const canvas = findOrThrow('canvas', container);
         const context = canvas.getContext('2d');
@@ -249,40 +247,35 @@ class DemoHearts extends Demo {
         gradient.addColorStop(1, 'rgba(0, 0, 0, 0.2)');
 
         this.gradient = gradient;
+    }
 
-        this.ready = new Promise((resolve) => {
-            (async () => {
-                await Promise.all([
-                    RAPIER.init(),
-                    ...heartImages.map((x) => x.decode()),
-                ]);
-                resolve();
-            })();
-        });
+    public override async ready(): Promise<void> {
+        await Promise.all([
+            RAPIER.init(),
+            ...heartImages.map((x) => x.decode()),
+        ]);
     }
 
     public override start(): void {
-        this.hearts?.forEach((heart) => {
-            heart.reset();
-        });
-
-        this.active = true;
+        this.ticker?.play();
     }
 
     public override stop(): void {
-        this.active = false;
+        this.ticker?.pause(0);
+
+        this.hearts.forEach((heart) => {
+            heart.reset();
+        });
+    }
+
+    public override pause(): void {
+        this.ticker?.pause();
     }
 
     public override resize(): void {
         // Clean up previous state.
 
-        this.hearts?.clear();
-
-        componentState.tickerRef &&
-            this.pageEntities.kill(componentState.tickerRef);
-
-        componentState.worldRef &&
-            this.pageEntities.kill(componentState.worldRef);
+        this.kill();
 
         // Initialise.
 
@@ -292,13 +285,15 @@ class DemoHearts extends Demo {
 
         this.canvas.width = canvasRect.width * dpr;
         this.canvas.height = canvasRect.height * dpr;
+
         this.context.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.context.lineWidth = 6;
 
-        componentState.worldRef = this.pageEntities.addRapierWorld(world);
-
-        const hearts = arrayOf(HEART_COUNT, () => new Heart(world, canvasRect));
-
-        this.hearts = new Set(hearts);
+        arrayOf(HEART_COUNT, () => new Heart(world, canvasRect)).forEach(
+            (heart) => {
+                this.hearts.add(heart);
+            },
+        );
 
         const headingRect = this.headingElement.getBoundingClientRect();
 
@@ -319,47 +314,70 @@ class DemoHearts extends Demo {
             body,
         );
 
-        componentState.tickerRef = this.pageEntities.addGsapTicker(() => {
-            if (!this.active) return;
+        const ticker = gsap
+            .to(
+                {},
+                {
+                    duration: this.duration,
+                    onUpdate: () => {
+                        const context = this.context;
 
-            const context = this.context;
+                        world.step();
 
-            world.step();
+                        context.clearRect(
+                            0,
+                            0,
+                            this.canvas.width,
+                            this.canvas.height,
+                        );
 
-            context.clearRect(0, 0, this.canvas.width, this.canvas.height);
-            context.lineWidth = 6;
+                        for (const heart of this.hearts) {
+                            const size = HEART_SIZE * HEART_SCALE_FACTOR;
+                            const translation = heart.body.translation();
+                            const angle = heart.body.rotation();
 
-            for (const heart of hearts) {
-                const size = HEART_SIZE * HEART_SCALE_FACTOR;
-                const translation = heart.body.translation();
-                const angle = heart.body.rotation();
+                            context.save();
 
-                context.save();
+                            context.fillStyle = heart.colour;
+                            context.strokeStyle = this.gradient;
 
-                context.fillStyle = heart.colour;
-                context.strokeStyle = this.gradient;
+                            context.translate(translation.x, translation.y);
 
-                context.translate(translation.x, translation.y);
+                            context.beginPath();
+                            context.arc(0, 0, HEART_SIZE, 0, 2 * Math.PI);
+                            context.fill();
+                            context.clip();
+                            context.stroke();
 
-                context.beginPath();
-                context.arc(0, 0, HEART_SIZE, 0, 2 * Math.PI);
-                context.fill();
-                context.clip();
-                context.stroke();
+                            context.rotate(-angle);
 
-                context.rotate(-angle);
+                            context.drawImage(
+                                heart.heartImage,
+                                -size,
+                                -size,
+                                size * 2,
+                                size * 2,
+                            );
 
-                context.drawImage(
-                    heart.heartImage,
-                    -size,
-                    -size,
-                    size * 2,
-                    size * 2,
-                );
+                            context.restore();
+                        }
+                    },
+                },
+            )
+            .pause();
 
-                context.restore();
-            }
-        });
+        this.world = world;
+        this.ticker = ticker;
+    }
+
+    public override kill(): void {
+        this.hearts.clear();
+
+        this.world?.free();
+        this.world = null;
+
+        this.ticker?.kill();
+        this.ticker = null;
     }
 }
 
