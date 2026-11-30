@@ -188,9 +188,9 @@ function initBoringSection(font: Font): void {
         }),
     ]);
 
-    const threeTextMeshRef = pageEntities.add(textMesh, {
-        onReset: (ref) => {
-            ref.geometry?.dispose();
+    const threeTextMeshRef = pageEntities.addAnonymous({
+        onReset: () => {
+            textMesh.geometry?.dispose();
         },
     });
 
@@ -245,8 +245,7 @@ function initBoringSection(font: Font): void {
 
         const { threeTimelineRef, mainTimelineRef } = pageState.boring;
 
-        threeTimelineRef && pageEntities.kill(threeTimelineRef);
-        mainTimelineRef && pageEntities.kill(mainTimelineRef);
+        pageEntities.tryKill(threeTimelineRef, mainTimelineRef);
 
         pageEntities.reset(
             threeTextMeshRef,

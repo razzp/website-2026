@@ -120,7 +120,7 @@ async function initDemosSection(): Promise<void> {
         new DemoHearts(),
     ] satisfies Demo[];
 
-    pageEntities.add(demos, {
+    pageEntities.addAnonymous({
         onKill: () => {
             for (const demo of demos) {
                 demo.kill();
@@ -212,7 +212,7 @@ function initKeywords(): void {
 
         const { timelineRef } = pageState.keywords;
 
-        timelineRef && pageEntities.kill(timelineRef);
+        pageEntities.tryKill(timelineRef);
 
         // Create new state.
 
@@ -272,7 +272,7 @@ function initTLDRSection(): void {
         colour: pageMeta.theme.primary,
     });
 
-    pageEntities.add(particles, {
+    pageEntities.addAnonymous({
         onKill: () => particles.kill(),
     });
 
@@ -298,7 +298,7 @@ function initTLDRSection(): void {
 
         const { timelineRef } = pageState.tldr;
 
-        timelineRef && pageEntities.kill(timelineRef);
+        pageEntities.tryKill(timelineRef);
 
         // Initialise section.
 
@@ -365,7 +365,7 @@ function initSeenEnoughSection(): void {
 
         const { circleTimelineRef } = pageState.enough;
 
-        circleTimelineRef && pageEntities.kill(circleTimelineRef);
+        pageEntities.tryKill(circleTimelineRef);
 
         // Create new state.
 
@@ -407,7 +407,7 @@ function initSeenEnoughSection(): void {
 
         const { scribbleTimelineRed } = pageState.enough;
 
-        scribbleTimelineRed && pageEntities.kill(scribbleTimelineRed);
+        pageEntities.tryKill(scribbleTimelineRed);
 
         // Create new state.
 
@@ -515,7 +515,7 @@ function initSpinWheel(): void {
         if (spin.isSpinning && !event.ctrlKey) return;
 
         // Clear up previous instance if needed.
-        spin.timelineRef && pageEntities.kill(spin.timelineRef);
+        pageEntities.tryKill(spin.timelineRef);
 
         spin.isSpinning = true;
         sticky.enabled = false;
@@ -648,7 +648,7 @@ function initSpinWheel(): void {
         maxParticles: 60,
     });
 
-    pageEntities.add(particles, {
+    pageEntities.addAnonymous({
         onKill: () => particles.kill(),
     });
 

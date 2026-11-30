@@ -113,8 +113,7 @@ function initCaseStudiesSection(state: State): void {
 
         // Initial clean up from previous state.
 
-        studies.tagsTickerRef && pageEntities.kill(studies.tagsTickerRef);
-        studies.tagsWorldRef && pageEntities.kill(studies.tagsWorldRef);
+        pageEntities.tryKill(studies.tagsTickerRef, studies.tagsWorldRef);
 
         tagsGroup.classList.add('invisible');
 
@@ -320,9 +319,9 @@ function init(state: State): void {
             pageState.scrollImpulse += delta;
         });
 
-        pageEntities.add(unsubscribe, {
-            onKill: (ref) => {
-                ref();
+        pageEntities.addAnonymous({
+            onKill: () => {
+                unsubscribe();
             },
         });
     });

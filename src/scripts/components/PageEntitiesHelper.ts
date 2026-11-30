@@ -57,6 +57,10 @@ class PageEntitiesHelper {
         return id;
     }
 
+    public addAnonymous(options: AddOptions<void>): symbol {
+        return this.add(undefined, options);
+    }
+
     public addAnimation(
         value: Animation,
         options?: { pauseOnReset: boolean },
@@ -160,6 +164,12 @@ class PageEntitiesHelper {
 
     public kill(...ids: symbol[]): void {
         for (const id of ids) {
+            this.entities.get(id)?.kill();
+        }
+    }
+
+    public tryKill(...ids: (symbol | null | undefined)[]): void {
+        for (const id of ids.filter((id) => typeof id === 'symbol')) {
             this.entities.get(id)?.kill();
         }
     }

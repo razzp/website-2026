@@ -50,8 +50,9 @@ function init(state: State): void {
     const trailsObserver = new ResizeObserver(() => {
         // Initial clean up from previous state.
 
-        pageState.trailsTimelineRef &&
-            pageEntities.kill(pageState.trailsTimelineRef);
+        pageEntities.tryKill(pageState.trailsTimelineRef);
+
+        // Initialise
 
         const timeline = createTrailsTimeline(trails);
 
@@ -67,7 +68,7 @@ function init(state: State): void {
         for (const { target } of entries) {
             const previousRef = pageState.reasonTimelineRefs.get(target);
 
-            previousRef && pageEntities.kill(previousRef);
+            pageEntities.tryKill(previousRef);
 
             const timeline = gsap
                 .timeline({
@@ -237,9 +238,9 @@ function initFiveSection(font: Font): void {
         }),
     ]);
 
-    const threeTextMeshRef = pageEntities.add(textMesh, {
-        onReset: (ref) => {
-            ref.geometry?.dispose();
+    const threeTextMeshRef = pageEntities.addAnonymous({
+        onReset: () => {
+            textMesh.geometry?.dispose();
         },
     });
 
