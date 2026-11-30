@@ -80,16 +80,17 @@ class ParticlesRandom extends CanvasHelper {
 
         super({
             canvas,
-            dpr: getDevicePixelRatio({ max: 2 }),
+            dpr: () => getDevicePixelRatio({ max: 2 }),
         });
 
         this.colours = colours;
         this.maxParticles = maxParticles;
     }
 
-    public override resizeCanvas(): void {
+    public override resizeCanvas(): DOMRect {
         this.particles.clear();
-        super.resizeCanvas();
+
+        return super.resizeCanvas();
     }
 
     private render(time: DOMHighResTimeStamp): void {

@@ -2,13 +2,19 @@ import { assertIsNotNull } from 'bossy-boots';
 
 interface Options {
     canvas: HTMLCanvasElement;
-    dpr?: number;
+    dpr?: number | (() => number);
+}
+
+interface ResizeOptions {
+    width: number;
+    height: number;
 }
 
 class CanvasHelper {
-    protected readonly canvas: HTMLCanvasElement;
-    protected readonly canvasContext: CanvasRenderingContext2D;
-    protected readonly canvasDPR: number;
+    public readonly canvas: HTMLCanvasElement;
+    public readonly canvasContext: CanvasRenderingContext2D;
+
+    private readonly canvasDpr: number | (() => number);
 
     constructor(options: Options) {
         const { canvas, dpr = 1 } = options;
@@ -18,7 +24,7 @@ class CanvasHelper {
 
         this.canvas = canvas;
         this.canvasContext = context;
-        this.canvasDPR = dpr;
+        this.canvasDpr = dpr;
     }
 
     public clearCanvas(): void {
@@ -27,22 +33,32 @@ class CanvasHelper {
         this.canvasContext.clearRect(0, 0, width, height);
     }
 
-    public resizeCanvas(): void {
-        const { width, height } = this.canvas.getBoundingClientRect();
+    public getCanvasRect(): DOMRect {
+        return this.canvas.getBoundingClientRect();
+    }
+
+    public resizeCanvas(): DOMRect {
+        const rect = this.getCanvasRect();
+
+        this.resizeCanvasExplicit(rect);
+
+        return rect;
+    }
+
+    public resizeCanvasExplicit(options: ResizeOptions): void {
+        const { width, height } = options;
+
+        const dpr =
+            typeof this.canvasDpr === 'function'
+                ? this.canvasDpr()
+                : this.canvasDpr;
 
         this.clearCanvas();
 
-        this.canvas.width = width * this.canvasDPR;
-        this.canvas.height = height * this.canvasDPR;
+        this.canvas.width = width * dpr;
+        this.canvas.height = height * dpr;
 
-        this.canvasContext.setTransform(
-            this.canvasDPR,
-            0,
-            0,
-            this.canvasDPR,
-            0,
-            0,
-        );
+        this.canvasContext.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 }
 

@@ -93,7 +93,7 @@ class ParticlesBurst extends CanvasHelper {
 
         super({
             canvas,
-            dpr: getDevicePixelRatio({ max: 2 }),
+            dpr: () => getDevicePixelRatio({ max: 2 }),
         });
 
         this.colour = colour;
@@ -145,9 +145,10 @@ class ParticlesBurst extends CanvasHelper {
         }
     }
 
-    public override resizeCanvas(): void {
+    public override resizeCanvas(): DOMRect {
         this.kill();
-        super.resizeCanvas();
+
+        return super.resizeCanvas();
     }
 
     public kill(): void {

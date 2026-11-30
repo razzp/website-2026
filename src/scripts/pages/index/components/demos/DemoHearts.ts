@@ -8,6 +8,7 @@ import {
     pickRandom,
 } from 'spank-my-dom';
 import heartSVGRaw from '../../../../../images/heart.svg?raw';
+import { CanvasHelper } from '../../../../components/CanvasHelper';
 import { Demo } from './Demo';
 
 const parser = new DOMParser();
@@ -211,8 +212,7 @@ class Heart {
 }
 
 class DemoHearts extends Demo {
-    private readonly canvas: HTMLCanvasElement;
-    private readonly context: CanvasRenderingContext2D;
+    private readonly canvasHelper: CanvasHelper;
     private readonly gradient: CanvasGradient;
 
     private world: RAPIER.World | null = null;
@@ -228,15 +228,12 @@ class DemoHearts extends Demo {
 
         super(container);
 
-        const canvas = findOrThrow('canvas', container);
-        const context = canvas.getContext('2d');
+        this.canvasHelper = new CanvasHelper({
+            canvas: findOrThrow('canvas', container),
+            dpr: () => getDevicePixelRatio({ max: 2 }),
+        });
 
-        assertIsNotNull(context);
-
-        this.canvas = canvas;
-        this.context = context;
-
-        const gradient = this.context.createLinearGradient(
+        const gradient = this.canvasHelper.canvasContext.createLinearGradient(
             0,
             0,
             HEART_SIZE,
@@ -279,15 +276,10 @@ class DemoHearts extends Demo {
 
         // Initialise.
 
-        const dpr = getDevicePixelRatio({ max: 2 });
-        const canvasRect = this.canvas.getBoundingClientRect();
-        const world = createPhysicsWorld(this.canvas);
+        const canvasRect = this.canvasHelper.resizeCanvas();
+        const world = createPhysicsWorld(this.canvasHelper.canvas);
 
-        this.canvas.width = canvasRect.width * dpr;
-        this.canvas.height = canvasRect.height * dpr;
-
-        this.context.setTransform(dpr, 0, 0, dpr, 0, 0);
-        this.context.lineWidth = 6;
+        this.canvasHelper.canvasContext.lineWidth = 6;
 
         arrayOf(HEART_COUNT, () => new Heart(world, canvasRect)).forEach(
             (heart) => {
@@ -320,16 +312,10 @@ class DemoHearts extends Demo {
                 {
                     duration: this.duration,
                     onUpdate: () => {
-                        const context = this.context;
+                        const context = this.canvasHelper.canvasContext;
 
                         world.step();
-
-                        context.clearRect(
-                            0,
-                            0,
-                            this.canvas.width,
-                            this.canvas.height,
-                        );
+                        this.canvasHelper.clearCanvas();
 
                         for (const heart of this.hearts) {
                             const size = HEART_SIZE * HEART_SCALE_FACTOR;
