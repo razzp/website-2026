@@ -32,7 +32,7 @@ const spinWheelPageData = Object.values(pages)
                 ></div>
 
                 <canvas
-                    class="js-tldr-canvas absolute inset-0 w-full h-full drop-shadow-[0_0_6px_var(--theme-primary)]"
+                    class="js-tldr-canvas absolute inset-0 w-full h-full drop-shadow-[0_0_6px_var(--theme-primary)] pointer-events-none"
                 ></canvas>
 
                 <InlineSvg
@@ -201,8 +201,7 @@ const spinWheelPageData = Object.values(pages)
             class="min-h-dvh p-10 pt-(--safe-area-top) grid grid-rows-[auto] gap-10"
             style="grid-auto-rows: 685px;"
         >
-            <h2
-                class="max-w-2/3 justify-self-center text-4xl text-pretty text-center"
+            <h2 class="justify-self-center text-5xl text-center"
                 >In a nutshell...</h2
             >
 
