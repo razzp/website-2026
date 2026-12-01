@@ -1,3 +1,4 @@
+import Snap from 'lenis/snap';
 import { findAll, findOrThrow, getDataOrThrow } from 'spank-my-dom';
 import { type PageModule, pageRoutes } from '../../config/runtime';
 import type { PageMeta } from '../../lib/config';
@@ -29,6 +30,10 @@ interface SwapPageOptions {
 
 class PageManager {
     private readonly state: State;
+
+    private readonly lenisSnap: Snap;
+    private readonly lenisSnapUnsubscribeFuncs: Set<() => void>;
+
     private activeModule: PageModule | null;
     private mobileNav: MobileNav;
     private readonly heroBackground: HeroBackground;
@@ -53,6 +58,10 @@ class PageManager {
         } = options;
 
         this.state = state;
+
+        this.lenisSnap = new Snap(state.lenis);
+        this.lenisSnapUnsubscribeFuncs = new Set();
+
         this.activeModule = activeModule;
         this.mobileNav = mobileNav;
         this.heroBackground = heroBackground;
@@ -64,6 +73,24 @@ class PageManager {
             '',
             window.location.href,
         );
+    }
+
+    public initLenisSnaps(): void {
+        findAll<HTMLElement>('.js-lenis-snap').forEach((element) => {
+            const unsubscribe = this.lenisSnap.addElement(element, {
+                align: ['start', 'end'],
+            });
+
+            this.lenisSnapUnsubscribeFuncs.add(unsubscribe);
+        });
+    }
+
+    public clearLenisSnaps(): void {
+        for (const unsubscribe of this.lenisSnapUnsubscribeFuncs) {
+            unsubscribe();
+        }
+
+        this.lenisSnapUnsubscribeFuncs.clear();
     }
 
     public async loadOrRedirect(options: LoadOptions): Promise<void> {
@@ -95,6 +122,8 @@ class PageManager {
         const pageRoute = pageRoutes[route];
         const htmlRequest = fetch(route).then((response) => response.text());
         const moduleRequest = pageRoute.loadModule();
+
+        this.clearLenisSnaps();
 
         if (this.mobileNav.isOpen) {
             await this.mobileNav.close(true);
@@ -129,6 +158,7 @@ class PageManager {
             },
             onAfterShow: () => {
                 this.footerPixels.setColour(pageMeta.theme.primaryContrast);
+                this.initLenisSnaps();
                 restoreScrollPosition(this.state);
             },
         });

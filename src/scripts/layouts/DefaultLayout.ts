@@ -231,6 +231,7 @@ async function init(options: InitOptions): Promise<void> {
             },
             onAfterShow: () => {
                 footerPixels.setColour(pageMeta.theme.primaryContrast);
+                pageManager.initLenisSnaps();
                 restoreScrollPosition(state);
             },
             slowFog: true,
