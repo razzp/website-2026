@@ -1,76 +1,95 @@
-import { findOrThrow } from 'spank-my-dom';
-import type { Font } from 'three/addons/loaders/FontLoader.js';
-import { pageRoutes } from '../../config/runtime';
-import { getPageMeta } from '../utils';
+import { findOrThrow, randomNumber } from 'spank-my-dom';
 
 const STORAGE_KEY = 'probablyCached';
-const MIN_WAIT_MS = 1000;
+const MIN_WAIT_MS = 2000;
 const FONT_PATH = './fonts/StackSansText-Regular-subset.ttf';
-
-const pageMeta = getPageMeta();
-const pageRoute = pageRoutes[pageMeta.route];
+const START_CLIP_PATH = 'polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)';
 
 const probablyCached = sessionStorage.getItem(STORAGE_KEY);
-
-const promises = Promise.all([
-    import('./DefaultLayout'),
-    loadThreeJsFont(),
-    pageRoute.loadModule(),
-    document.fonts.ready,
-]);
-
 const preloader = findOrThrow<HTMLElement>('.js-preloader');
+const preloaderStyles = getComputedStyle(preloader);
 
 // Set preloader text dynamically so that
 // it's announced by screen readers.
 preloader.innerText = 'loading';
 
+const promises = Promise.all([
+    import('./DefaultLayout'),
+    (async () => {
+        const [{ Font }, fontData] = await Promise.all([
+            import('three/addons/loaders/FontLoader.js'),
+            import('three/addons/loaders/TTFLoader.js').then(({ TTFLoader }) =>
+                new TTFLoader().loadAsync(FONT_PATH),
+            ),
+        ]);
+
+        return new Font(fontData);
+    })(),
+    (async () => {
+        const [{ pageRoutes }, { getPageMeta }] = await Promise.all([
+            import('../../config/runtime'),
+            import('../utils'),
+        ]);
+
+        const pageMeta = getPageMeta();
+        const pageRoute = pageRoutes[pageMeta.route];
+        const pageModule = await pageRoute.loadModule();
+
+        return { pageMeta, pageRoute, pageModule };
+    })(),
+    document.fonts.ready,
+]);
+
 let preloaderAnimation: Animation | undefined;
 
-if (!probablyCached) {
-    document.documentElement.classList.add('-show-preloader');
+const makePolygon = () =>
+    ((a, b) =>
+        `polygon(${a()}% ${a()}%, ${b()}% ${a()}%, ${b()}% ${b()}%, ${a()}% ${b()}%)`)(
+        () => randomNumber(0, 20),
+        () => randomNumber(80, 100),
+    );
 
-    preloaderAnimation = preloader.animate(
+function createAnimation(previousClipPath?: string): void {
+    const animation = preloader.animate(
         [
-            { letterSpacing: '0.25ch', opacity: 1 },
-            { letterSpacing: '50px', opacity: 0.5 },
+            { clipPath: previousClipPath ?? START_CLIP_PATH },
+            { clipPath: makePolygon() },
         ],
         {
-            duration: MIN_WAIT_MS * 2,
+            duration: 400,
             fill: 'forwards',
             easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
         },
     );
 
+    animation.onfinish = () => {
+        animation.commitStyles();
+        animation.cancel();
+        createAnimation(preloaderStyles.clipPath);
+    };
+
+    preloaderAnimation = animation;
+}
+
+if (!probablyCached) {
+    document.documentElement.classList.add('-show-preloader');
+
+    createAnimation();
+
     await new Promise((resolve) => window.setTimeout(resolve, MIN_WAIT_MS));
 }
 
-const [{ init }, threeJsFont, pageModule] = await promises;
+const [{ init }, threeJsFont, { pageMeta, pageRoute, pageModule }] =
+    await promises;
 
 if (!probablyCached) {
-    const computed = getComputedStyle(preloader);
-    const currentLetterSpacing = computed.letterSpacing;
-    const currentOpacity = computed.opacity;
-
-    preloaderAnimation?.cancel();
-
-    await preloader.animate(
-        [
-            { letterSpacing: currentLetterSpacing, opacity: currentOpacity },
-            { letterSpacing: '0.25ch', opacity: 1 },
-        ],
-        {
-            duration: 400,
-            fill: 'forwards',
-            easing: 'cubic-bezier(0.7, 0, 0.84, 0)',
-        },
-    ).finished;
+    if (preloaderAnimation) {
+        preloaderAnimation.onfinish = null;
+        await preloaderAnimation.finished;
+    }
 
     await preloader.animate(
-        [
-            { filter: 'blur(0px)', opacity: 1 },
-            { filter: 'blur(10px)', opacity: 0 },
-        ],
+        [{ clipPath: preloaderStyles.clipPath }, { clipPath: START_CLIP_PATH }],
         {
             duration: 400,
             endDelay: 200,
@@ -85,14 +104,3 @@ if (!probablyCached) {
 await init({ threeJsFont, pageMeta, pageModule, pageRoute });
 
 sessionStorage.setItem(STORAGE_KEY, 'true');
-
-async function loadThreeJsFont(): Promise<Font> {
-    const [{ Font }, fontData] = await Promise.all([
-        import('three/addons/loaders/FontLoader.js'),
-        import('three/addons/loaders/TTFLoader.js').then(({ TTFLoader }) =>
-            new TTFLoader().loadAsync(FONT_PATH),
-        ),
-    ]);
-
-    return new Font(fontData);
-}
