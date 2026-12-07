@@ -1,4 +1,6 @@
 ---
+import TextSymbol from '../TextSymbol.astro';
+
 interface Props {
     class?: string;
     headingClass?: string;
@@ -14,7 +16,7 @@ const { class: containerClass, headingClass } = Astro.props;
         <slot />
 
         <div class:list={["js-demo-heading relative text-9xl", headingClass]}
-            >I ❤ the web</div
+            >I <TextSymbol symbol="❤" /> the web</div
         >
     </div>
 </div>

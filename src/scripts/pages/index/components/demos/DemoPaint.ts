@@ -1,5 +1,8 @@
 import { findOrThrow } from 'spank-my-dom';
-import { Demo } from './Demo';
+import { getPageMeta } from '../../../../utils';
+import { Demo, type ProgressColours } from './Demo';
+
+const pageMeta = getPageMeta();
 
 class DemoPaint extends Demo {
     private readonly video: HTMLVideoElement;
@@ -12,6 +15,13 @@ class DemoPaint extends Demo {
         super(container);
 
         this.video = findOrThrow('video', container);
+    }
+
+    public override getProgressColours(): ProgressColours {
+        return {
+            foreground: `hsl(${Math.random() * 360}, 75%, 40%)`,
+            background: pageMeta.theme.primary,
+        };
     }
 
     public override ready(): Promise<void> {

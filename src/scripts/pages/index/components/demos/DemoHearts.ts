@@ -9,7 +9,7 @@ import {
 } from 'spank-my-dom';
 import heartSVGRaw from '../../../../../images/heart.svg?raw';
 import { CanvasHelper } from '../../../../components/CanvasHelper';
-import { Demo } from './Demo';
+import { Demo, type ProgressColours } from './Demo';
 
 const parser = new DOMParser();
 const serializer = new XMLSerializer();
@@ -221,7 +221,6 @@ class DemoHearts extends Demo {
     private hearts = new Set<Heart>();
 
     public override duration = 6;
-    public override progressColour = '#ff0044';
 
     constructor() {
         const container = findOrThrow<HTMLElement>('.js-demo-hearts');
@@ -244,6 +243,13 @@ class DemoHearts extends Demo {
         gradient.addColorStop(1, 'rgba(0, 0, 0, 0.2)');
 
         this.gradient = gradient;
+    }
+
+    public override getProgressColours(): ProgressColours {
+        return {
+            foreground: '#ff0044',
+            background: pickRandom(HEART_COLOURS),
+        };
     }
 
     public override async ready(): Promise<void> {

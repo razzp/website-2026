@@ -1,0 +1,13 @@
+---
+// U+FE0E is the Unicode character Variation Selector-15 (VS15),
+// an invisible non-spacing character used to request a plain
+// text (monochrome) rendering instead of a colour emoji.
+
+interface Props {
+    symbol: string;
+}
+
+const { symbol } = Astro.props;
+---
+
+{symbol}&#xFE0E;

@@ -142,27 +142,8 @@
         }
     }
 
-    .x-demo-silhouette {
-        background-image:
-            repeating-linear-gradient(
-                -0deg,
-                transparent 0px 10px,
-                rgba(255, 255, 255, 0.1) 10px 11px,
-                transparent 11px 21px
-            ),
-            repeating-linear-gradient(
-                -90deg,
-                transparent 0px 10px,
-                rgba(255, 255, 255, 0.1) 10px 11px,
-                transparent 11px 21px
-            );
-
-        mask-image: radial-gradient(
-            ellipse at center,
-            black,
-            black 50%,
-            transparent calc(100% / sqrt(2))
-        );
+    .x-demo-progress {
+        filter: drop-shadow(0 0 40px var(--theme-primary-contrast));
     }
 
     .x-demo-energy-heading {

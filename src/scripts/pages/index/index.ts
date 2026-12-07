@@ -111,7 +111,8 @@ function init(): void {
 
 async function initDemosSection(): Promise<void> {
     const container = findOrThrow('.js-demos');
-    const progress = findOrThrow<SVGCircleElement>('.js-progress');
+    const progress = findOrThrow<SVGSVGElement>('.js-progress');
+    const progressCircle = findOrThrow('circle', progress);
 
     const demos = [
         new DemoPaint(),
@@ -141,16 +142,17 @@ async function initDemosSection(): Promise<void> {
             {
                 duration: activeDemo.duration,
                 onUpdate: () => {
-                    progress.style.setProperty(
+                    progressCircle.style.setProperty(
                         'stroke-dashoffset',
                         `${1 - timer.progress()}`,
                     );
                 },
                 onStart: () => {
-                    progress.style.setProperty(
-                        'stroke',
-                        activeDemo.progressColour,
-                    );
+                    const { background, foreground } =
+                        activeDemo.getProgressColours();
+
+                    progress.style.setProperty('background-color', background);
+                    progressCircle.style.setProperty('stroke', foreground);
 
                     activeDemo.show();
                 },

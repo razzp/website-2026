@@ -3,12 +3,15 @@ import { getPageMeta } from '../../../../utils';
 
 const pageMeta = getPageMeta();
 
+interface ProgressColours {
+    foreground: string;
+    background: string;
+}
+
 abstract class Demo {
     protected readonly headingElement: HTMLElement;
 
     public abstract duration: number;
-
-    public progressColour = pageMeta.theme.primary;
 
     public abstract start(): void;
     public abstract stop(): void;
@@ -18,6 +21,13 @@ abstract class Demo {
 
     constructor(protected container: HTMLElement) {
         this.headingElement = findOrThrow('.js-demo-heading', container);
+    }
+
+    public getProgressColours(): ProgressColours {
+        return {
+            foreground: pageMeta.theme.primary,
+            background: pageMeta.theme.primaryContrast,
+        };
     }
 
     public async ready(): Promise<void> {
@@ -33,4 +43,4 @@ abstract class Demo {
     }
 }
 
-export { Demo };
+export { Demo, type ProgressColours };

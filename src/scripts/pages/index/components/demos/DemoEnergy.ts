@@ -1,8 +1,10 @@
 import { assertIsNotNull } from 'bossy-boots';
 import { gsap } from 'gsap';
 import { findOrThrow, getDevicePixelRatio } from 'spank-my-dom';
-import { degreesToRadians } from '../../../../utils';
-import { Demo } from './Demo';
+import { degreesToRadians, getPageMeta } from '../../../../utils';
+import { Demo, type ProgressColours } from './Demo';
+
+const pageMeta = getPageMeta();
 
 interface Cell {
     angleRadians: number;
@@ -39,6 +41,13 @@ class DemoEnergy extends Demo {
 
         this.canvas = canvas;
         this.context = context;
+    }
+
+    public override getProgressColours(): ProgressColours {
+        return {
+            foreground: pageMeta.theme.primaryContrast,
+            background: pageMeta.theme.primary,
+        };
     }
 
     public override start(): void {
