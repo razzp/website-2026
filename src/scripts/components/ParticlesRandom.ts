@@ -4,7 +4,7 @@ import { CanvasHelper } from './CanvasHelper';
 const EPSILON = 0.01;
 
 interface ParticleOptions {
-    canvas: HTMLCanvasElement;
+    canvasRect: DOMRect;
     colours: string[];
     onDeath?: (particle: Particle) => void;
 }
@@ -30,12 +30,12 @@ class Particle {
     public thickness = randomNumber(1, 2);
 
     constructor(options: ParticleOptions) {
-        const { canvas, colours, onDeath } = options;
+        const { canvasRect, colours, onDeath } = options;
 
         const rotationSpeed = randomNumber(-0.01, -0.05);
 
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
+        this.x = Math.random() * canvasRect.width;
+        this.y = Math.random() * canvasRect.height;
 
         this.rotationSpeed =
             Math.random() < 0.5 ? rotationSpeed : -rotationSpeed;
@@ -69,6 +69,7 @@ interface Options {
 
 class ParticlesRandom extends CanvasHelper {
     private requestId?: number;
+    private canvasRect: DOMRect;
     private readonly colours: string[];
     private readonly maxParticles: number;
 
@@ -83,6 +84,7 @@ class ParticlesRandom extends CanvasHelper {
             dpr: () => getDevicePixelRatio({ max: 2 }),
         });
 
+        this.canvasRect = canvas.getBoundingClientRect();
         this.colours = colours;
         this.maxParticles = maxParticles;
     }
@@ -90,7 +92,11 @@ class ParticlesRandom extends CanvasHelper {
     public override resizeCanvas(): DOMRect {
         this.particles.clear();
 
-        return super.resizeCanvas();
+        const canvasRect = super.resizeCanvas();
+
+        this.canvasRect = canvasRect;
+
+        return canvasRect;
     }
 
     private render(time: DOMHighResTimeStamp): void {
@@ -101,7 +107,7 @@ class ParticlesRandom extends CanvasHelper {
         for (let i = 0; i < this.maxParticles - this.particles.size; i++) {
             this.particles.add(
                 new Particle({
-                    canvas: this.canvas,
+                    canvasRect: this.canvasRect,
                     colours: this.colours,
                     onDeath: (particle) => {
                         this.particles.delete(particle);

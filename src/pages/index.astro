@@ -11,6 +11,29 @@ import DefaultLayout from '../layouts/DefaultLayout.astro';
 import { pages } from '../lib/config';
 import type { SpinWheelData } from '../scripts/pages/index';
 
+const keywords = [
+    {
+        main: 'Accessibility',
+        before: 'Focus Spacing Perceivable Understandable VoiceOver W3C JAWS NVDA',
+        after: 'WCAG ARIA Contrast Keyboard Navigation Captions Consistency AAA',
+    },
+    {
+        main: 'Semantics',
+        before: 'Syntax Structure Relationships Context Headings Roles',
+        after: 'Metadata Architecture Elements Sections Hierarchy',
+    },
+    {
+        main: 'Design',
+        before: 'Wireframes Animation Composition Creativity Photoshop Aesthetics Figma UX',
+        after: 'Branding XD Illustrator Proportion Typography Balance Colour UI Legibility',
+    },
+    {
+        main: 'Development',
+        before: 'Automation Logic Integration GitHub Astro CSS3 TypeScript Vue',
+        after: 'HTML5 Tailwind PWA Code APIs C# Debugging State Bootstrap Node',
+    },
+];
+
 const spinWheelPageData = Object.values(pages)
     .filter((page) => page.route !== pages.home.route)
     .map<SpinWheelData>((page) => ({
@@ -22,10 +45,10 @@ const spinWheelPageData = Object.values(pages)
 ---
 
 <DefaultLayout pageMeta={pages.home}>
-    <section>
-        <div class="p-10">
+    <section class="mb-10">
+        <div class="px-4 sm:px-10">
             <div
-                class="js-tldr flex flex-col items-center gap-20 rounded-3xl clip-rounded-3xl border-2 border-primary/25 bg-primary-contrast-darker py-20"
+                class="js-tldr flex flex-col items-center relative gap-10 md:gap-20 py-10 md:py-20 rounded-3xl clip-rounded-3xl border-2 border-primary/25 bg-primary-contrast-darker"
             >
                 <div
                     class="fixed -z-10 inset-0 mask-plus mask-plus-small bg-primary/10 pointer-events-none"
@@ -33,37 +56,41 @@ const spinWheelPageData = Object.values(pages)
 
                 <canvas
                     class="js-tldr-canvas absolute inset-0 w-full h-full drop-shadow-[0_0_6px_var(--theme-primary)] pointer-events-none"
+                    aria-hidden="true"
                 ></canvas>
 
                 <InlineSvg
                     svg={tldrSvg}
-                    class="js-tldr-svg x-tldr-svg w-full max-w-1/4 h-auto"
+                    class="js-tldr-svg x-tldr-svg w-full max-w-1/2 lg:max-w-1/4 h-auto"
                     aria-hidden="true"
                 />
 
-                <figure class="flex flex-col gap-20 items-center">
+                <figure class="flex flex-col gap-10 md:gap-20 items-center">
                     <figcaption
-                        class="text-5xl text-balance text-center leading-tight text-primary max-w-2/3 px-10"
+                        class="text-(length:--rfs-xl\5xl) text-balance text-center leading-tight text-primary max-w-3/4 px-2 md:px-10"
                     >
                         I've been doing this sort of stuff for over 20 years.
                         CSS & TypeScript are my forte, and I specialise in
                         anything front-end.
                     </figcaption>
 
-                    <div class="grid grid-cols-[1fr_auto_1fr] self-stretch">
+                    <div class="flex justify-center max-md:px-10 self-stretch">
                         <div
-                            class="mask-circle bg-primary/25 mask-contain mask-repeat-x mask-top-right"
+                            class="max-md:invisible flex-1 mask-circle bg-primary/25 mask-[auto_100%] mask-repeat-x mask-top-right"
                         ></div>
 
                         <Picture
-                            class="filter-duotone aspect-square object-cover clip-rounded-50 w-[400px]"
+                            class="filter-duotone aspect-square object-cover clip-rounded-50"
+                            pictureAttributes={{
+                                class: "shrink-0 w-full max-w-[400px]",
+                            }}
                             src={portrait}
                             formats={['avif', 'webp']}
                             alt="A portrait of me"
                         />
 
                         <div
-                            class="mask-circle bg-primary/25 mask-contain mask-repeat-x mask-top-left"
+                            class="max-md:invisible flex-1 mask-circle bg-primary/25 mask-[auto_100%] mask-repeat-x mask-top-left"
                         ></div>
                     </div>
                 </figure>
@@ -71,96 +98,53 @@ const spinWheelPageData = Object.values(pages)
         </div>
 
         <div
-            class="js-keywords x-keywords flex flex-col items-center py-10 gap-6 text-7xl lowercase whitespace-nowrap text-stroke-primary/50"
+            class="js-keywords x-keywords flex flex-col gap-4 md:gap-6 py-10 md:py-20 text-5xl md:text-7xl lowercase text-stroke-primary/50"
+            aria-hidden="true"
         >
-            <div class="js-keywords-line relative">
-                <span
-                    class="absolute text-transparent text-stroke-1 right-full select-none"
-                    >Focus Spacing Perceivable Operable Understandable VoiceOver
-                    W3C JAWS NVDA</span
-                >
-                &nbsp;accessibility&nbsp;
-                <span
-                    class="absolute text-transparent text-stroke-1 left-full select-none"
-                    >WCAG AAA ARIA Dark Mode High Contrast Keyboard Navigation
-                    Captions Consistency</span
-                >
-            </div>
-
-            <div class="js-keywords-line relative">
-                <span
-                    class="absolute text-transparent text-stroke-1 right-full select-none"
-                    >Syntax Structure Relationships Context Headings Roles</span
-                >
-                &nbsp;semantics&nbsp;
-                <span
-                    class="absolute text-transparent text-stroke-1 left-full select-none"
-                    >Metadata Architecture Elements Sections Hierarchy Articles</span
-                >
-            </div>
-
-            <div class="js-keywords-line relative">
-                <span
-                    class="absolute text-transparent text-stroke-1 right-full select-none"
-                    >Wireframes Animation Composition Creativity Photoshop
-                    Aesthetics Figma UX</span
-                >
-                &nbsp;design&nbsp;
-                <span
-                    class="absolute text-transparent text-stroke-1 left-full select-none"
-                    >Branding XD Illustrator Proportion Typography Balance
-                    Colour UI Legibility</span
-                >
-            </div>
-
-            <div class="js-keywords-line relative">
-                <span
-                    class="absolute text-transparent text-stroke-1 right-full select-none"
-                    >Astro Automation Logic Integration GitHub Frameworks CSS3
-                    TypeScript Vue</span
-                >
-                &nbsp;development&nbsp;
-                <span
-                    class="absolute text-transparent text-stroke-1 left-full select-none"
-                    >HTML5 Tailwind PWA Libraries Code APIs C# Debugging State
-                    Bootstrap</span
-                >
-            </div>
+            {keywords.map(({main, before, after}) => (
+                <div class="relative h-lh">
+                    <div class="absolute inset-0 overflow-x-clip">
+                        <div class="js-keywords-line text-transparent text-stroke-1 whitespace-nowrap w-max">
+                            {before}
+                            <span class="text-stroke-0 text-primary">&nbsp;{main}&nbsp;</span>
+                            {after}
+                        </div>
+                    </div>
+                </div>
+            ))}
         </div>
 
-        <div class="flex flex-col items-center gap-10 p-10">
+        <div class="flex flex-col items-center gap-10">
             <PlusSignDivider />
 
-            <p
-                class="max-w-2/3 text-2xl text-balance text-center leading-normal"
+            <div
+                class="md:max-w-2/3 px-10 text-(length:--rfs-base\2xl) text-pretty"
             >
-                Over the years I've helped develop and maintain everything from
-                simple brochure websites to complex, large-scale e-commerce
-                platforms. I've worked with organisations of all sizes,
-                including globally recognised brands, and built lasting
-                relationships with clients along the way.
-            </p>
+                <p class="mb-10">
+                    Over the years I've helped develop and maintain everything
+                    from simple brochure websites to complex, large-scale
+                    e-commerce platforms. I've worked with organisations of all
+                    sizes, including globally recognised brands, and built
+                    lasting relationships with clients along the way.
+                </p>
 
-            <p
-                class="max-w-2/3 text-2xl text-balance text-center leading-normal"
-            >
-                My experience spans a broad range of web technologies and
-                disciplines, underpinned by a strong understanding of usability,
-                accessibility and modern web standards. Having worked through
-                many of the web's evolutions, I bring a valuable historical
-                perspective to my work, balancing lessons learned with an
-                enthusiasm for emerging technologies and the ever&#8209;changing
-                nature of the web.
-            </p>
+                <p class="mb-10">
+                    My experience spans a broad range of web technologies and
+                    disciplines, underpinned by a strong understanding of
+                    usability, accessibility and modern web standards. Having
+                    worked through many of the web's evolutions, I bring a
+                    valuable historical perspective to my work, balancing
+                    lessons learned with an enthusiasm for emerging technologies
+                    and the ever&#8209;changing nature of the web.
+                </p>
 
-            <p
-                class="max-w-2/3 text-2xl text-balance text-center leading-normal"
-            >
-                This website, while primarily a portfolio, also acts as a
-                sandbox for me to have some fun. My intention was to create
-                something that felt modern but also somewhat nostalgic. I hope
-                you enjoy your stay!
-            </p>
+                <p>
+                    This website, while primarily a portfolio, also acts as a
+                    sandbox for me to have some fun. My intention was to create
+                    something that felt modern but also somewhat nostalgic. I
+                    hope you enjoy your stay!
+                </p>
+            </div>
 
             <PlusSignDivider />
         </div>
@@ -172,7 +156,7 @@ const spinWheelPageData = Object.values(pages)
             aria-hidden="true"
             style="display: none"
         >
-            <filter id="svg-filter-grain">
+            <filter id="filterGrain">
                 <feTurbulence
                     type="fractalNoise"
                     baseFrequency="0.8"
@@ -198,7 +182,7 @@ const spinWheelPageData = Object.values(pages)
         </svg>
 
         <div
-            class="js-lenis-snap min-h-svh p-10 pt-(--safe-area-top) -mt-10 grid grid-rows-[auto_1fr] gap-10"
+            class="js-lenis-snap min-h-svh p-4 sm:px-10 sm:pb-10 pt-(--safe-area-top) -mt-10 grid grid-rows-[auto_1fr] gap-10"
         >
             <h2 class="justify-self-center text-5xl text-center"
                 >In a nutshell...</h2
@@ -248,27 +232,27 @@ const spinWheelPageData = Object.values(pages)
 
                 <!-- Typographic -->
                 <DemoComponent
-                    class="js-demo-typographic bg-primary text-primary-contrast [&.-active]:filter-[url(#svg-filter-grain)]"
-                    headingClass="px-4"
+                    class="js-demo-typographic bg-primary text-primary-contrast [&.-active]:filter-[url(#filterGrain)]"
+                    headingClass="px-4 leading-normal md:leading-[1]"
                 >
                     <template>
                         <span
-                            class="absolute whitespace-nowrap px-[inherit] text-transparent text-stroke-2 text-stroke-primary-contrast origin-[bottom_center]"
+                            class="absolute whitespace-nowrap px-[inherit] text-transparent text-stroke-2 text-stroke-primary-contrast origin-[bottom_center] max-md:opacity-75"
                         />
                     </template>
                 </DemoComponent>
 
                 <!-- Energy -->
                 <DemoComponent
-                    class="js-demo-energy bg-black text-primary [&.-active]:filter-[url(#svg-filter-grain)]"
-                    headingClass="x-demo-energy-heading"
+                    class="js-demo-energy bg-black text-primary [&.-active]:filter-[url(#filterGrain)]"
+                    headingClass="x-demo-energy-heading leading-none"
                 >
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
                         class="hidden"
                         aria-hidden="true"
                     >
-                        <filter id="svg-filter-turbulence">
+                        <filter id="filterTurbulence">
                             <feTurbulence
                                 in="SourceGraphic"
                                 result="turbulence"
@@ -289,7 +273,7 @@ const spinWheelPageData = Object.values(pages)
 
                 <!-- Hearts -->
                 <DemoComponent
-                    class="js-demo-hearts bg-[#ffe1f0] text-[#ff0044] [&.-active]:filter-[url(#svg-filter-grain)]"
+                    class="js-demo-hearts bg-[#ffe1f0] text-[#ff0044] [&.-active]:filter-[url(#filterGrain)]"
                     headingClass="text-box-trim"
                 >
                     <canvas
@@ -301,15 +285,13 @@ const spinWheelPageData = Object.values(pages)
         </div>
     </section>
 
-    <section class="flex flex-col items-center gap-10 p-10 mb-32">
-        <h2 class="text-7xl text-balance text-center leading-tight text-white">
-            Seen enough?
-        </h2>
-
-        <div
-            class="js-routes grid grid-cols-2 gap-x-20 text-center w-full max-w-5xl"
+    <section class="flex flex-col items-center gap-10 p-10 mb-20 md:mb-30">
+        <h2 class="text-(length:--rfs-3xl\7xl) text-center leading-tight"
+            >Seen enough?</h2
         >
-            <div class="col-span-2 flex flex-col items-center">
+
+        <div class="js-routes x-routes text-center w-full max-w-5xl">
+            <div class="[grid-area:lines] max-md:hidden">
                 <svg class="js-connections w-full h-[200px]" aria-hidden="true">
                     <circle cx="6" cy="6" r="6" fill="white" />
                     <path
@@ -321,41 +303,7 @@ const spinWheelPageData = Object.values(pages)
                 </svg>
             </div>
 
-            <div class="js-connection-yep relative py-4">
-                <InlineSvg
-                    svg={freehandCircleSvg}
-                    class="js-circle-svg x-circle-svg h-[100px] absolute top-1/2 left-1/2 -translate-1/2"
-                    aria-hidden="true"
-                />
-                <div class="text-4xl">yep</div>
-            </div>
-
-            <div class="js-connection-nope relative py-4">
-                <InlineSvg
-                    svg={freehandScribbleSvg}
-                    class="js-scribble-svg x-scribble-svg h-[110px] absolute top-1/2 left-1/2 -translate-1/2"
-                    aria-hidden="true"
-                />
-                <div class="text-4xl">nope</div>
-            </div>
-
-            <div class="flex justify-center">
-                <svg
-                    class="w-[10px] h-[60px]"
-                    viewBox="0 0 10 60"
-                    aria-hidden="true"
-                >
-                    <path
-                        d="M 5 3 L 5 63"
-                        stroke="white"
-                        stroke-width="2"
-                        fill="none"
-                        stroke-linecap="round"
-                    />
-                </svg>
-            </div>
-
-            <div class="flex justify-center">
+            <div class="[grid-area:yep-line] max-md:hidden flex justify-center">
                 <svg
                     class="w-[10px] h-[60px]"
                     viewBox="0 0 10 60"
@@ -372,8 +320,34 @@ const spinWheelPageData = Object.values(pages)
             </div>
 
             <div
-                class="text-4xl rounded-2xl border-2 border-primary p-10 flex flex-col gap-5"
-                style="box-shadow: 10px 10px; background-image: linear-gradient(45deg, #000000, #00000000);"
+                class="[grid-area:nope-line] max-md:hidden flex justify-center"
+            >
+                <svg
+                    class="w-[10px] h-[60px]"
+                    viewBox="0 0 10 60"
+                    aria-hidden="true"
+                >
+                    <path
+                        d="M 5 3 L 5 63"
+                        stroke="white"
+                        stroke-width="2"
+                        fill="none"
+                        stroke-linecap="round"
+                    />
+                </svg>
+            </div>
+
+            <div class="js-connection-yep [grid-area:yep] relative py-4">
+                <InlineSvg
+                    svg={freehandCircleSvg}
+                    class="js-circle-svg x-circle-svg h-[100px] absolute top-1/2 left-1/2 -translate-1/2"
+                    aria-hidden="true"
+                />
+                <div class="text-4xl">yep</div>
+            </div>
+
+            <div
+                class="[grid-area:yep-box] x-routes__box text-4xl rounded-2xl border-2 border-primary p-10 flex flex-col gap-5"
             >
                 ❤️
                 <a
@@ -385,9 +359,17 @@ const spinWheelPageData = Object.values(pages)
                 >
             </div>
 
+            <div class="js-connection-nope [grid-area:nope] relative py-4">
+                <InlineSvg
+                    svg={freehandScribbleSvg}
+                    class="js-scribble-svg x-scribble-svg h-[110px] absolute top-1/2 left-1/2 -translate-1/2"
+                    aria-hidden="true"
+                />
+                <div class="text-4xl">nope</div>
+            </div>
+
             <div
-                class="text-4xl rounded-2xl border-2 border-primary p-10 flex flex-col gap-5"
-                style="box-shadow: 10px 10px; background-image: linear-gradient(45deg, #000000, #00000000);"
+                class="[grid-area:nope-box] x-routes__box text-4xl rounded-2xl border-2 border-primary p-10 flex flex-col gap-5"
             >
                 🖕🏻
                 <a
@@ -406,11 +388,11 @@ const spinWheelPageData = Object.values(pages)
                 data-pages={JSON.stringify(spinWheelPageData)}
             >
                 <canvas
-                    class="js-spin-particles x-spin-particles absolute inset-0 w-full h-full z-10"
+                    class="js-spin-particles x-spin__particles absolute inset-0 max-md:top-2/12 w-full h-full z-10"
                 ></canvas>
 
                 <div
-                    class="js-spin-svg-wrapper x-spin-svg-wrapper relative max-w-[1000px] mx-auto z-20"
+                    class="js-spin-svg-wrapper x-spin__svg-wrapper relative max-w-[1000px] mx-auto z-20"
                 >
                     <svg viewBox="0 0 500 250" aria-hidden="true">
                         <defs>
@@ -448,7 +430,7 @@ const spinWheelPageData = Object.values(pages)
                             height="320"
                         >
                             <div
-                                class="js-final-slice x-final-slice absolute inset-0 rounded-full opacity-0"
+                                class="js-final-slice x-spin__final-slice absolute inset-0 rounded-full opacity-0"
                             ></div>
                             <div
                                 class="text-(--colour-contrast) absolute inset-0 bottom-1/2 grid place-items-center"
@@ -487,14 +469,14 @@ const spinWheelPageData = Object.values(pages)
                     </svg>
                 </div>
 
-                <span class="x-spin-border absolute inset-0 z-30"></span>
+                <span class="x-spin__border absolute inset-0 z-30"></span>
             </div>
 
             <div
                 class="absolute bottom-0 left-1/2 translate-y-1/2 -translate-x-1/2"
             >
                 <button
-                    class="js-btn-spin c-glass-button px-10 py-2 rounded-4xl corner-squircle cursor-pointer text-primary-contrast text-3xl leading-normal"
+                    class="js-btn-spin c-glass-button px-8 md:px-10 py-2 rounded-4xl corner-squircle cursor-pointer text-primary-contrast text-2xl md:text-3xl leading-normal"
                     type="button"
                     >f*ck it</button
                 >

@@ -59,8 +59,9 @@ class DemoTypographic extends Demo {
             (containerWidth - headingWidth) / headingWidth,
         );
 
-        const totalRows = roundDownToEven(
-            (containerHeight - headingHeight) / headingHeight,
+        const totalRows = Math.min(
+            10,
+            roundToEven((containerHeight - headingHeight) / headingHeight),
         );
 
         const rowMidIndex = totalRows / 2;
@@ -148,8 +149,8 @@ function roundUpToEven(value: number): number {
     return Math.ceil(value / 2) * 2;
 }
 
-function roundDownToEven(value: number): number {
-    return Math.floor(value / 2) * 2;
+function roundToEven(value: number): number {
+    return Math.round(value / 2) * 2;
 }
 
 export { DemoTypographic };

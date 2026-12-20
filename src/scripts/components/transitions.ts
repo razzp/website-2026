@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 import { SplitText } from 'gsap/all';
 import { findOrThrow } from 'spank-my-dom';
 import type { State } from '../layouts/DefaultLayout';
-import { defineBreakpoints } from '../utils';
+import { defineBreakpointValues, getBreakpoints } from '../utils';
 import type { HeroBackground, HeroForeground } from './heroes';
 
 interface TransitionInOptions {
@@ -22,13 +22,14 @@ interface TransitionOutOptions {
 
 const strapline = findOrThrow('.js-hero-strapline');
 const wrapper = findOrThrow('main');
+const breakpoints = getBreakpoints();
 
-const getStretchValue = defineBreakpoints({
+const getStretchValue = defineBreakpointValues(breakpoints, {
     base: '25px',
     lg: '50px',
 });
 
-const getTextShiftValue = defineBreakpoints({
+const getTextShiftValue = defineBreakpointValues(breakpoints, {
     base: 25,
     lg: 40,
 });

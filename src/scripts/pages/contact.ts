@@ -52,7 +52,7 @@ function init(state: State): void {
 
         pageEntities.tryKill(pageState.trailsTimelineRef);
 
-        // Initialise
+        // Initialise.
 
         const timeline = createTrailsTimeline(trails);
 

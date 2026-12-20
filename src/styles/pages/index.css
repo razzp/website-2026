@@ -28,100 +28,35 @@
             black 80%,
             transparent 100%
         );
-    }
 
-    .x-mark {
-        --angle: -14deg;
-
-        @apply relative px-1.5 mx-0.5 whitespace-nowrap;
-
-        > span {
-            @apply absolute pointer-events-none;
-
-            inset: -1px 0;
-            background-color: var(--color-primary);
-            color: var(--color-primary-contrast);
-            transform: skew(var(--angle), 0deg);
-            clip-path: inset(0 100% 0 0 round 5px);
-
-            &::after {
-                @apply block;
-
-                content: attr(data-text);
-                transform: skew(calc(0deg - var(--angle)), 0deg);
-            }
+        span {
+            filter: drop-shadow(
+                0 0 20px rgb(from var(--theme-primary) r g b / 0.25)
+            );
         }
     }
 
-    /* Spin wheel */
-
-    .x-spin {
-        clip-path: shape(
-            from 0% 0%,
-            line to 100% 0%,
-            line to 100% 75%,
-            line to 50% 100%,
-            line to 0% 75%,
-            close
-        );
+    .x-demo-progress {
+        filter: drop-shadow(0 0 40px var(--theme-primary-contrast));
     }
 
-    .x-spin-svg-wrapper {
-        --index-spin-glow: var(--theme-primary);
+    .x-demo-energy-heading {
+        filter: url('#filterTurbulence')
+            drop-shadow(0 0 60px rgb(from #82c3ff r g b / var(--glow, 0)));
+    }
 
-        transition: --index-spin-glow 1s ease;
+    .x-routes {
+        @apply grid gap-x-20 max-md:gap-y-10;
+        grid-template: 'yep' auto 'yep-box' auto 'nope' auto 'nope-box' auto / 1fr;
 
-        background-image: radial-gradient(
-            ellipse at center bottom,
-            rgb(from var(--index-spin-glow) r g b / 0.25) 0%,
-            transparent calc(100% / sqrt(2))
-        );
-
-        &.-coloured {
-            --index-spin-glow: var(--colour, var(--theme-primary));
+        @media (width >= theme(--breakpoint-md)) {
+            grid-template: 'lines lines' auto 'yep nope' auto 'yep-line nope-line' auto 'yep-box nope-box' auto / 1fr 1fr;
         }
-    }
 
-    .x-spin-border {
-        --size: 2px;
-
-        clip-path: shape(
-            from 0% calc(75% - var(--size)),
-            line to 50% calc(100% - var(--size)),
-            line to 100% calc(75% - var(--size)),
-            line to 100% 100%,
-            line to 0% 100%,
-            close
-        );
-
-        background-image: linear-gradient(
-            to right,
-            var(--theme-primary-contrast),
-            var(--theme-primary) 20% 80%,
-            var(--theme-primary-contrast)
-        );
-    }
-
-    .x-final-slice {
-        --slices: 0;
-        --step: 0deg;
-        --offset: 0deg;
-
-        background: conic-gradient(
-            from calc(360deg / var(--slices) * -0.5 - var(--offset)),
-            var(--colour) 0deg,
-            var(--colour) calc(var(--step) + (var(--offset) * 2)),
-            transparent calc(var(--step) + (var(--offset) * 2))
-        );
-    }
-
-    .x-spin-particles {
-        mask-image: radial-gradient(
-            ellipse at center,
-            black,
-            black 50%,
-            transparent calc(100% / sqrt(2))
-        );
+        .x-routes__box {
+            box-shadow: 10px 10px;
+            background-image: linear-gradient(45deg, #000000, transparent);
+        }
     }
 
     .x-circle-svg {
@@ -142,12 +77,78 @@
         }
     }
 
-    .x-demo-progress {
-        filter: drop-shadow(0 0 40px var(--theme-primary-contrast));
-    }
+    .x-spin {
+        --border-tilt: 0%;
 
-    .x-demo-energy-heading {
-        filter: url('#svg-filter-turbulence')
-            drop-shadow(0 0 60px rgb(from #82c3ff r g b / var(--glow, 0)));
+        @media (width >= theme(--breakpoint-md)) {
+            --border-tilt: 20%;
+        }
+
+        clip-path: shape(
+            from 0% 0%,
+            line to 100% 0%,
+            line to 100% calc(100% - var(--border-tilt)),
+            line to 50% 100%,
+            line to 0% calc(100% - var(--border-tilt)),
+            close
+        );
+
+        .x-spin__svg-wrapper {
+            --index-spin-glow: var(--theme-primary);
+
+            transition: --index-spin-glow 1s ease;
+
+            background-image: radial-gradient(
+                ellipse at center bottom,
+                rgb(from var(--index-spin-glow) r g b / 0.25) 0%,
+                transparent calc(100% / sqrt(2))
+            );
+
+            &.-coloured {
+                --index-spin-glow: var(--colour, var(--theme-primary));
+            }
+        }
+
+        .x-spin__border {
+            --size: 2px;
+
+            clip-path: shape(
+                from 0% calc(100% - var(--border-tilt) - var(--size)),
+                line to 50% calc(100% - var(--size)),
+                line to 100% calc(100% - var(--border-tilt) - var(--size)),
+                line to 100% 100%,
+                line to 0% 100%,
+                close
+            );
+
+            background-image: linear-gradient(
+                to right,
+                var(--theme-primary-contrast),
+                var(--theme-primary) 20% 80%,
+                var(--theme-primary-contrast)
+            );
+        }
+
+        .x-spin__final-slice {
+            --slices: 0;
+            --step: 0deg;
+            --offset: 0deg;
+
+            background: conic-gradient(
+                from calc(360deg / var(--slices) * -0.5 - var(--offset)),
+                var(--colour) 0deg,
+                var(--colour) calc(var(--step) + (var(--offset) * 2)),
+                transparent calc(var(--step) + (var(--offset) * 2))
+            );
+        }
+
+        .x-spin__particles {
+            mask-image: radial-gradient(
+                ellipse at center,
+                black,
+                black 50%,
+                transparent calc(100% / sqrt(2))
+            );
+        }
     }
 }

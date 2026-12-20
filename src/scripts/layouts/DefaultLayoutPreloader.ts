@@ -38,9 +38,14 @@ const promises = Promise.all([
         return { pageMeta, pageRoute, pageModule };
     })(),
     document.fonts.ready,
+    probablyCached
+        ? Promise.resolve()
+        : new Promise<void>((resolve) =>
+              window.setTimeout(() => resolve(), MIN_WAIT_MS),
+          ),
 ]);
 
-let preloaderAnimation: Animation | undefined;
+let currentAnimation: Animation | undefined;
 
 const makePolygon = () =>
     ((a, b) =>
@@ -68,24 +73,22 @@ function createAnimation(previousClipPath?: string): void {
         createAnimation(preloaderStyles.clipPath);
     };
 
-    preloaderAnimation = animation;
+    currentAnimation = animation;
 }
 
 if (!probablyCached) {
     document.documentElement.classList.add('-show-preloader');
 
     createAnimation();
-
-    await new Promise((resolve) => window.setTimeout(resolve, MIN_WAIT_MS));
 }
 
 const [{ init }, threeJsFont, { pageMeta, pageRoute, pageModule }] =
     await promises;
 
 if (!probablyCached) {
-    if (preloaderAnimation) {
-        preloaderAnimation.onfinish = null;
-        await preloaderAnimation.finished;
+    if (currentAnimation) {
+        currentAnimation.onfinish = null;
+        await currentAnimation.finished;
     }
 
     await preloader.animate(

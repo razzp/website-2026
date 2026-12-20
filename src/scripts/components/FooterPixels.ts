@@ -1,10 +1,12 @@
 import { findOrThrow, getDevicePixelRatio } from 'spank-my-dom';
-import { defineBreakpoints } from '../utils';
+import { defineBreakpointValues, getBreakpoints } from '../utils';
 import { CanvasHelper } from './CanvasHelper';
 
 const ROWS = 12;
 
-const getMaxSquareSize = defineBreakpoints({
+const breakpoints = getBreakpoints();
+
+const getMaxSquareSize = defineBreakpointValues(breakpoints, {
     base: 10,
     lg: 20,
 });

@@ -9,14 +9,24 @@ import {
 } from 'spank-my-dom';
 import heartSVGRaw from '../../../../../images/heart.svg?raw';
 import { CanvasHelper } from '../../../../components/CanvasHelper';
+import { defineBreakpointValues, getBreakpoints } from '../../../../utils';
 import { Demo, type ProgressColours } from './Demo';
 
 const parser = new DOMParser();
 const serializer = new XMLSerializer();
+const breakpoints = getBreakpoints();
+
+const getHeartSize = defineBreakpointValues(breakpoints, {
+    base: 30,
+    sm: 40,
+    md: 45,
+    lg: 50,
+    xl: 55,
+    xxl: 60,
+});
 
 const HEART_SCALE_FACTOR = 0.9;
 const HEART_COUNT = 50;
-const HEART_SIZE = 60;
 
 const HEART_COLOURS = [
     '#ffc8e4',
@@ -131,19 +141,27 @@ function createPhysicsWorld(container: HTMLElement): RAPIER.World {
     return world;
 }
 
+interface HeartOptions {
+    world: RAPIER.World;
+    canvasRect: DOMRect;
+    heartSizeHalf: number;
+}
+
 class Heart {
     public readonly body: RAPIER.RigidBody;
     public readonly heartImage: OffscreenCanvas;
 
+    private canvasRect: DOMRect;
+    private heartSizeHalf: number;
+
     public readonly colour = pickRandom(HEART_COLOURS);
 
-    constructor(
-        world: RAPIER.World,
-        private containerRect: DOMRect,
-    ) {
+    constructor(options: HeartOptions) {
+        const { world, canvasRect, heartSizeHalf } = options;
+
         const offscreen = new OffscreenCanvas(
-            HEART_SIZE * 2 * HEART_SCALE_FACTOR,
-            HEART_SIZE * 2 * HEART_SCALE_FACTOR,
+            heartSizeHalf * 2 * HEART_SCALE_FACTOR,
+            heartSizeHalf * 2 * HEART_SCALE_FACTOR,
         );
 
         const offscreenContext = offscreen.getContext('2d');
@@ -158,8 +176,6 @@ class Heart {
             offscreen.height,
         );
 
-        this.heartImage = offscreen;
-
         const body = world.createRigidBody(
             RAPIER.RigidBodyDesc.dynamic()
                 .setRotation(0)
@@ -169,14 +185,17 @@ class Heart {
                 .setAngularDamping(0.1),
         );
 
-        this.body = body;
-
         world.createCollider(
-            RAPIER.ColliderDesc.ball(HEART_SIZE)
+            RAPIER.ColliderDesc.ball(heartSizeHalf)
                 .setRestitution(0.8)
                 .setFriction(0.5),
             body,
         );
+
+        this.canvasRect = canvasRect;
+        this.heartSizeHalf = heartSizeHalf;
+        this.heartImage = offscreen;
+        this.body = body;
 
         this.reset();
     }
@@ -188,13 +207,14 @@ class Heart {
         this.body.setTranslation(
             {
                 x:
-                    HEART_SIZE +
-                    Math.random() * (this.containerRect.width - HEART_SIZE * 2),
-                y:
-                    HEART_SIZE +
-                    this.containerRect.height +
+                    this.heartSizeHalf +
                     Math.random() *
-                        (this.containerRect.height - HEART_SIZE * 2),
+                        (this.canvasRect.width - this.heartSizeHalf * 2),
+                y:
+                    this.heartSizeHalf +
+                    this.canvasRect.height +
+                    Math.random() *
+                        (this.canvasRect.height - this.heartSizeHalf * 2),
             },
             true,
         );
@@ -213,7 +233,8 @@ class Heart {
 
 class DemoHearts extends Demo {
     private readonly canvasHelper: CanvasHelper;
-    private readonly gradient: CanvasGradient;
+    private gradient: CanvasGradient;
+    private heartSizeHalf: number;
 
     private world: RAPIER.World | null = null;
     private ticker: gsap.core.Tween | null = null;
@@ -232,17 +253,22 @@ class DemoHearts extends Demo {
             dpr: () => getDevicePixelRatio({ max: 2 }),
         });
 
+        this.heartSizeHalf = getHeartSize();
+        this.gradient = this.createGradient();
+    }
+
+    private createGradient(): CanvasGradient {
         const gradient = this.canvasHelper.canvasContext.createLinearGradient(
             0,
             0,
-            HEART_SIZE,
-            HEART_SIZE,
+            this.heartSizeHalf,
+            this.heartSizeHalf,
         );
 
         gradient.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
         gradient.addColorStop(1, 'rgba(0, 0, 0, 0.2)');
 
-        this.gradient = gradient;
+        return gradient;
     }
 
     public override getProgressColours(): ProgressColours {
@@ -286,12 +312,20 @@ class DemoHearts extends Demo {
         const world = createPhysicsWorld(this.canvasHelper.canvas);
 
         this.canvasHelper.canvasContext.lineWidth = 6;
+        this.heartSizeHalf = getHeartSize();
+        this.gradient = this.createGradient();
 
-        arrayOf(HEART_COUNT, () => new Heart(world, canvasRect)).forEach(
-            (heart) => {
-                this.hearts.add(heart);
-            },
-        );
+        arrayOf(
+            HEART_COUNT,
+            () =>
+                new Heart({
+                    world,
+                    canvasRect,
+                    heartSizeHalf: this.heartSizeHalf,
+                }),
+        ).forEach((heart) => {
+            this.hearts.add(heart);
+        });
 
         const headingRect = this.headingElement.getBoundingClientRect();
 
@@ -324,7 +358,8 @@ class DemoHearts extends Demo {
                         this.canvasHelper.clearCanvas();
 
                         for (const heart of this.hearts) {
-                            const size = HEART_SIZE * HEART_SCALE_FACTOR;
+                            const size =
+                                this.heartSizeHalf * HEART_SCALE_FACTOR;
                             const translation = heart.body.translation();
                             const angle = heart.body.rotation();
 
@@ -336,7 +371,13 @@ class DemoHearts extends Demo {
                             context.translate(translation.x, translation.y);
 
                             context.beginPath();
-                            context.arc(0, 0, HEART_SIZE, 0, 2 * Math.PI);
+                            context.arc(
+                                0,
+                                0,
+                                this.heartSizeHalf,
+                                0,
+                                2 * Math.PI,
+                            );
                             context.fill();
                             context.clip();
                             context.stroke();

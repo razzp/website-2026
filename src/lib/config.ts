@@ -5,17 +5,6 @@ import GitHubIcon from 'bootstrap-icons/icons/github.svg';
 import LinkedInIcon from 'bootstrap-icons/icons/linkedin.svg';
 import type { Route } from '../config/runtime';
 
-interface Social {
-    name: string;
-    href: string;
-    icon: SvgComponent & ImageMetadata;
-}
-
-interface NavItem {
-    name: string;
-    href: string;
-}
-
 interface PageTheme {
     primary: string;
     primaryContrast: string;
@@ -78,6 +67,11 @@ const pages = {
     },
 } satisfies Record<string, PageMeta>;
 
+interface NavItem {
+    name: string;
+    href: string;
+}
+
 const navigation = [
     { name: 'Home', href: pages.home.route },
     { name: 'About', href: pages.about.route },
@@ -85,6 +79,12 @@ const navigation = [
     { name: 'Contact', href: pages.contact.route },
     { name: 'Blog', href: '/blog' },
 ] satisfies NavItem[];
+
+interface Social {
+    name: string;
+    href: string;
+    icon: SvgComponent & ImageMetadata;
+}
 
 const socials = [
     {

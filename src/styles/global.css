@@ -22,9 +22,15 @@
 }
 
 :root {
+    --rfs-2xl\9xl: clamp(1.5rem, -3.1429rem + 11.6071vw, 8rem);
+    --rfs-3xl\7xl: clamp(1.875rem, calc(0rem + 4.6875vw), 4.5rem);
+    --rfs-xl\5xl: clamp(1.25rem, 0rem + 3.125vw, 3rem);
+    --rfs-base\2xl: clamp(1rem, 0.6429rem + 0.8929vw, 1.5rem);
+
     --inset-x: 15px;
     --inset-y: 70px;
     --inset-y-half: calc(var(--inset-y) / 2);
+
     --duotone-contrast: 1.2;
     --scrollbar-compensation: 0;
     --safe-area-top: calc(var(--inset-y) + var(--spacing) * 10);
@@ -94,7 +100,7 @@
 
 @layer utilities {
     .filter-duotone {
-        @apply filter-[url(#svg-filter-duotone)_contrast(var(--duotone-contrast))];
+        @apply filter-[url(#filterDuotone)_contrast(var(--duotone-contrast))];
     }
 
     .path-outline {
@@ -137,10 +143,6 @@
 
     .text-box-trim {
         text-box: trim-both cap alphabetic;
-    }
-
-    .rfs-3xl-7xl {
-        font-size: clamp(1.875rem, calc(0rem + 4.688vw), 4.5rem);
     }
 
     .bg-primary-contrast-darker {

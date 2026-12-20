@@ -15,7 +15,8 @@ const { class: containerClass, headingClass } = Astro.props;
     <div class="absolute inset-0 grid place-items-center">
         <slot />
 
-        <div class:list={["js-demo-heading relative text-9xl", headingClass]}
+        <div
+            class:list={["js-demo-heading relative", String.raw`text-(length:--rfs-2xl\9xl)`, headingClass]}
             >I <TextSymbol symbol="❤" /> the web</div
         >
     </div>

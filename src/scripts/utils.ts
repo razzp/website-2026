@@ -26,22 +26,44 @@ function createTimelineEndToggle(options: {
     };
 }
 
-type Breakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+type Breakpoints = {
+    [K in 'sm' | 'md' | 'lg' | 'xl' | 'xxl']: {
+        value: number;
+        matches: () => boolean;
+    };
+};
 
-function defineBreakpoints<T extends { base: unknown }>(
-    breakpoints: T & { [K in Breakpoint]?: unknown },
+function getBreakpoints(): Breakpoints {
+    const makeBreakpoint = (value: number) => {
+        const mq = window.matchMedia(`(width >= ${value}rem)`);
+
+        return {
+            value,
+            matches: () => mq.matches,
+        };
+    };
+
+    return {
+        sm: makeBreakpoint(40),
+        md: makeBreakpoint(48),
+        lg: makeBreakpoint(64),
+        xl: makeBreakpoint(80),
+        xxl: makeBreakpoint(96),
+    };
+}
+
+function defineBreakpointValues<T extends { base: unknown }>(
+    breakpoints: Breakpoints,
+    values: T & { [K in keyof Breakpoints]?: unknown },
 ): () => T[keyof T] {
-    const { base, '2xl': xxl, xl, lg, md, sm } = breakpoints;
-
-    const gte = (width: number) =>
-        window.matchMedia(`(width >= ${width}rem)`).matches;
+    const { base, xxl, xl, lg, md, sm } = values;
 
     return (() => {
-        if (xxl !== undefined && gte(96)) return xxl;
-        if (xl !== undefined && gte(80)) return xl;
-        if (lg !== undefined && gte(64)) return lg;
-        if (md !== undefined && gte(48)) return md;
-        if (sm !== undefined && gte(40)) return sm;
+        if (xxl && breakpoints.xxl.matches()) return xxl;
+        if (xl && breakpoints.xl.matches()) return xl;
+        if (lg && breakpoints.lg.matches()) return lg;
+        if (md && breakpoints.md.matches()) return md;
+        if (sm && breakpoints.sm.matches()) return sm;
 
         return base;
     }) as () => T[keyof T];
@@ -206,11 +228,13 @@ function toggleScrollbar(enabled: boolean): void {
 }
 
 export {
+    type Breakpoints,
     createTimelineEndToggle,
-    defineBreakpoints,
+    defineBreakpointValues,
     degreesToRadians,
     dispatchPageRequestRelative,
     expoInWithInitialVelocity,
+    getBreakpoints,
     getCameraOffsetY,
     getPageMeta,
     getScrollPaddingTop,

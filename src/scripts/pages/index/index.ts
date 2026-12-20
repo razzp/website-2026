@@ -218,9 +218,10 @@ function initKeywords(): void {
 
         // Create new state.
 
-        const keywordsWidth = keywords.getBoundingClientRect().width;
+        const keywordsRect = keywords.getBoundingClientRect();
+        const maxSize = keywordsRect.width * 3;
 
-        const keywordsTimeline = gsap.timeline({
+        const timeline = gsap.timeline({
             scrollTrigger: {
                 trigger: keywords,
                 start: 'top bottom',
@@ -233,31 +234,35 @@ function initKeywords(): void {
         });
 
         lines.forEach((line, i) => {
-            const wordsBefore = findOrThrow('span:first-child', line);
-            const wordsAfter = findOrThrow('span:last-child', line);
             const isEven = i % 2 === 0;
 
-            const lineWidth = line.getBoundingClientRect().width;
-            const beforeWidth = wordsBefore.getBoundingClientRect().width;
-            const afterWidth = wordsAfter.getBoundingClientRect().width;
+            const span = findOrThrow('span', line);
 
-            const compensation = keywordsWidth / 2 - lineWidth / 2;
-            const offset = Math.min(beforeWidth, afterWidth) - compensation;
+            const lineRect = line.getBoundingClientRect();
+            const spanRect = span.getBoundingClientRect();
 
-            keywordsTimeline.fromTo(
+            const left = spanRect.x - keywordsRect.x;
+            const right = lineRect.width - left - spanRect.width;
+
+            const offset = Math.min(left, right, maxSize) - spanRect.width;
+            const centre = left - (keywordsRect.width - spanRect.width) / 2;
+            const edgeLeft = offset - centre;
+            const edgeRight = -(centre + offset);
+
+            timeline.fromTo(
                 line,
                 {
-                    x: isEven ? offset : -offset,
+                    x: isEven ? edgeLeft : edgeRight,
                 },
                 {
-                    x: isEven ? -offset : offset,
+                    x: isEven ? edgeRight : edgeLeft,
                 },
                 0,
             );
         });
 
         pageState.keywords.timelineRef =
-            pageEntities.addGsapAnimation(keywordsTimeline);
+            pageEntities.addGsapAnimation(timeline);
     });
 
     resizeObserver.observe(keywords);
@@ -266,6 +271,7 @@ function initKeywords(): void {
 
 function initTLDRSection(): void {
     const pageMeta = getPageMeta();
+    const container = findOrThrow('.js-tldr');
     const tldrSvg = findOrThrow<SVGSVGElement>('.js-tldr-svg');
     const tldrPaths = findAll('path', tldrSvg);
 
@@ -280,12 +286,16 @@ function initTLDRSection(): void {
 
     const checkEnd = createTimelineEndToggle({
         onReachEnd: () => {
-            const { x, y, width, height } = tldrSvg.getBoundingClientRect();
+            const containerRect = container.getBoundingClientRect();
+            const svgRect = tldrSvg.getBoundingClientRect();
+
+            const x = svgRect.x - containerRect.x;
+            const y = svgRect.y - containerRect.y;
 
             particles.burst({
                 amount: 100,
-                x: () => randomNumber(x, x + width),
-                y: () => window.scrollY + randomNumber(y, y + height),
+                x: () => randomNumber(x, x + svgRect.width),
+                y: () => randomNumber(y, y + svgRect.height),
             });
 
             tldrSvg.classList.add('-glow');
@@ -369,15 +379,15 @@ function initSeenEnoughSection(): void {
 
         pageEntities.tryKill(circleTimelineRef);
 
-        // Create new state.
+        // Initialise.
 
         const path = new Path(circleSvgPath);
 
         const timeline = gsap
             .timeline({
                 scrollTrigger: {
-                    trigger: '.js-routes',
-                    start: 'bottom bottom',
+                    trigger: circleSvg,
+                    start: 'top center+=10%',
                     toggleActions: 'play none none reverse',
                 },
                 defaults: {
@@ -418,8 +428,8 @@ function initSeenEnoughSection(): void {
         const timeline = gsap
             .timeline({
                 scrollTrigger: {
-                    trigger: '.js-routes',
-                    start: 'bottom bottom',
+                    trigger: scribbleSvg,
+                    start: 'top center+=10%',
                     toggleActions: 'play none none reverse',
                 },
                 defaults: {
